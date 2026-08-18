@@ -41,6 +41,7 @@
     --text: #1e293b;
     --subtle: #6b7280;
     --success: #2C4A6E;
+    --accent-sec: #2C4A6E;
     --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
     --shadow-md: 0 2px 8px rgba(0,0,0,.09);
     --radius: 10px;
@@ -49,20 +50,23 @@
     :root {
       --bg:#0f172a; --muted:#1e293b; --text:#e2e8f0;
       --subtle:#94a3b8; --border:#334155; --border-light:#1e293b;
-      --accent-light:#1e3a57; --shadow-sm:0 1px 3px rgba(0,0,0,.3);
+      --accent-light:#1e3a57; --accent-sec:#93b4d8;
+      --shadow-sm:0 1px 3px rgba(0,0,0,.3);
       --shadow-md:0 2px 8px rgba(0,0,0,.4);
     }
   }
   html.dark {
     --bg:#0f172a; --muted:#1e293b; --text:#e2e8f0;
     --subtle:#94a3b8; --border:#334155; --border-light:#1e293b;
-    --accent-light:#1e3a57; --shadow-sm:0 1px 3px rgba(0,0,0,.3);
+    --accent-light:#1e3a57; --accent-sec:#93b4d8;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.3);
     --shadow-md:0 2px 8px rgba(0,0,0,.4);
   }
   html.light {
     --bg:#ffffff; --muted:#f1f5f9; --text:#1e293b;
     --subtle:#6b7280; --border:#cbd5e1; --border-light:#e2e8f0;
-    --accent-light:#e8eef5; --shadow-sm:0 1px 3px rgba(0,0,0,.06);
+    --accent-light:#e8eef5; --accent-sec:#2C4A6E;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.06);
     --shadow-md:0 2px 8px rgba(0,0,0,.09);
   }
   .icon-btn {
@@ -103,7 +107,7 @@
     transition: border-color .15s, box-shadow .15s;
   }
   textarea { min-height: 110px; resize: vertical; }
-  input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(13,115,119,0.1); }
+  input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(44,74,110,0.15); }
 
   .hint-text { font-size: 12px; color: var(--subtle); margin-top: 5px; }
   .student-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-top: 7px; }
@@ -113,17 +117,17 @@
   .btn-export { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: none; background: var(--accent); color: #fff; width: 100%; margin-top: 12px; transition: all .15s; }
   .btn-export:hover { background: var(--accent-hover); box-shadow: var(--shadow-md); }
   .btn-export:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
-  .btn-export-sec { display: flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid var(--accent); background: #fff; color: var(--accent); width: 100%; margin-top: 8px; transition: all .15s; }
+  .btn-export-sec { display: flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid var(--accent-sec); background: var(--bg); color: var(--accent-sec); width: 100%; margin-top: 8px; transition: all .15s; }
   .btn-export-sec:hover { background: var(--accent-light); }
-  .btn-export-sec:disabled { border-color: #94a3b8; color: #94a3b8; cursor: not-allowed; background: #fff; }
+  .btn-export-sec:disabled { border-color: #94a3b8; color: #94a3b8; cursor: not-allowed; background: var(--bg); }
 
   .export-status { text-align: center; font-size: 13px; color: var(--subtle); margin-top: 8px; min-height: 18px; }
   .export-status.ok { color: var(--success); font-weight: 700; }
   .export-status.err { color: #dc2626; }
 
   .pt tr.pause-row td { background: #fff; padding: 5px 12px; border-bottom: 1px solid #f0f4f8; text-align: left; }
-  .pause-label { font-size: 12px; font-weight: 700; color: var(--subtle); }
-  .pause-time { font-size: 12px; color: var(--subtle); }
+  .pause-label { font-size: 12px; font-weight: 700; color: #6b7280; }
+  .pause-time { font-size: 12px; color: #6b7280; }
   .pause-edit:focus { outline: none; border-color: var(--accent) !important; }
   .meta-info { font-size: 12px; color: var(--subtle); margin-bottom: 12px; }
   .meta-info strong { color: var(--text); font-size: 13px; }
@@ -134,7 +138,9 @@
   .pt thead th { background: #2C4A6E; color: #fff; padding: 7px 8px; font-size: 11px; font-weight: 600; text-align: center; white-space: nowrap; border-right: 1px solid rgba(255,255,255,0.08); }
   .pt thead th:first-child { text-align: left; padding-left: 12px; min-width: 150px; }
   .pt thead th:nth-child(2) { min-width: 32px; }
-  .pt tbody td { padding: 5px 8px; border-bottom: 1px solid #f0f4f8; text-align: center; background: #fff; color: var(--text); white-space: nowrap; }
+  /* Vorschau ist bewusst "Papier"-Optik (wie der Word-Export): feste Farben,
+     damit Namen auch im Dark Mode auf den weißen Zeilen lesbar bleiben */
+  .pt tbody td { padding: 5px 8px; border-bottom: 1px solid #f0f4f8; text-align: center; background: #fff; color: #1e293b; white-space: nowrap; }
   .pt tbody td:first-child { text-align: left; padding-left: 12px; }
   .pt tbody tr:nth-child(even) td { background: #fafbfc; }
   .pt tbody tr:not(.gh):hover td { background: #edf2f8; }
@@ -367,11 +373,13 @@ function generatePlan() {
 
   // Individuelle Pausen: Standard-Pause für alle, editierbar pro Übergang
   // pauses[i] = Pause VOR Gruppe i+1 (also zwischen Gruppe i und i+1)
-  const pauses = Array.from({length: Math.max(0, groups.length-1)}, (_, i) => {
-    const existing = planData && planData.pauses && planData.pauses[i] !== undefined
-      ? planData.pauses[i] : pause;
-    return existing;
-  });
+  // Editierte Pausen nur übernehmen, wenn die Gruppenstruktur unverändert ist –
+  // sonst würden die Werte auf falsche Übergänge rutschen.
+  const numPauses = Math.max(0, groups.length - 1);
+  const reusePauses = planData && Array.isArray(planData.pauses)
+    && planData.pauses.length === numPauses && planData.pause === pause;
+  const pauses = Array.from({length: numPauses}, (_, i) =>
+    reusePauses ? planData.pauses[i] : pause);
 
   // Rotation berechnen
   let cur = startM;
@@ -420,7 +428,7 @@ function renderPreview(d) {
       h += `<tr class="pause-row"><td colspan="${cols}">`;
       h += `<span class="pause-label">Pause:</span> `;
       h += `<input class="pause-edit" type="number" min="0" max="120" step="5" value="${prevPause}" `;
-      h += `onchange="updatePause(${gi-1}, this.value)" style="width:54px;padding:2px 5px;border:1px solid #D1D9E0;border-radius:4px;font-size:12px;font-family:inherit;"> Min.`;
+      h += `onchange="updatePause(${gi-1}, this.value)" style="width:54px;padding:2px 5px;border:1px solid #D1D9E0;border-radius:4px;font-size:12px;font-family:inherit;background:#fff;color:#1e293b;"> Min.`;
       h += `<span class="pause-time"> &nbsp;·&nbsp; ${ft(pauseStart)} – ${ft(g.gStart)}</span>`;
       h += `</td></tr>`;
     }
@@ -518,8 +526,10 @@ function buildDocx(d) {
     });
     rows+='</w:tr>';
 
-    // Gruppenheader-Zeile
-    const lbl=`Gruppe ${g.num}   \u00b7   ${ft(g.gStart)} \u2013 ${ft(g.gEnd)}`;
+    // Gruppenheader-Zeile (inkl. Hinweis auf unbelegte Stationen wie in der Vorschau)
+    const idleCount=d.anzSt-g.rows.length;
+    const idleNote=idleCount>0?`   \u00b7   ${idleCount} Station(en) je Zeitfenster unbelegt`:'';
+    const lbl=`Gruppe ${g.num}   \u00b7   ${ft(g.gStart)} \u2013 ${ft(g.gEnd)}${idleNote}`;
     rows+=`<w:tr>${tc(TW,C.GRP,par(lbl,{bold:true,color:C.GRP_TXT,size:18}),{span:2+d.anzSt})}</w:tr>`;
 
     // Schülerzeilen
@@ -761,14 +771,17 @@ function exportPruefer() {
 function buildPrueferDocx(d) {
   const {anzSt, minPro, kurs, datum, schedule} = d;
 
-  // Pro Station: alle Schüler chronologisch sammeln
-  // Schüler ri in Gruppe g, Slot si (Zeitfenster) → Station (ri + si) % anzSt
+  // Pro Station: alle Schüler chronologisch sammeln.
+  // Quelle ist die gespeicherte Rotation (row.stations) – damit bleiben die
+  // Prüfer-Listen auch bei geänderter Rotationslogik immer konsistent zum Plan.
   const stationsClean = Array.from({length: anzSt}, () => []);
   schedule.forEach(g => {
     g.rows.forEach((row, ri) => {
       const name = typeof row === 'object' ? row.name : row;
       for (let si = 0; si < anzSt; si++) {
-        const stIdx = (ri + si) % anzSt;
+        const stIdx = (typeof row === 'object' && Array.isArray(row.stations))
+          ? row.stations[si] - 1
+          : (ri + si) % anzSt;
         const slot = g.slots[si];
         stationsClean[stIdx].push({name, gruppe: g.num, start: slot.start, end: slot.end});
       }
@@ -777,10 +790,7 @@ function buildPrueferDocx(d) {
   // Chronologisch sortieren
   stationsClean.forEach(arr => arr.sort((a, b) => a.start - b.start || a.gruppe - b.gruppe));
 
-  function escX(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function p2(n) { return String(n).padStart(2,'0'); }
-  function ft(m) { return p2(Math.floor(m/60))+':'+p2(m%60); }
-  function fmtDate(s) { if(!s)return''; return new Date(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+  // Hilfsfunktionen (escX, ft, fmtDate) kommen aus dem globalen Scope
 
   const HDR = '2C4A6E', HDR_TXT = 'FFFFFF', ROW = 'FFFFFF', ROW2 = 'F7F9FC';
   const NAME_TXT = '374151', SUB_TXT = '6B7280';
@@ -933,12 +943,25 @@ function buildPrueferDocx(d) {
     }
   });
 
+  // Fußzeile: Druckdatum + Seitenzahl
+  const druck = new Date();
+  const druckStr = druck.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})
+    + ', ' + String(druck.getHours()).padStart(2,'0') + ':' + String(druck.getMinutes()).padStart(2,'0') + ' Uhr';
+  const ftrRPr = `<w:rPr><w:color w:val="9AA3AF"/><w:sz w:val="14"/><w:szCs w:val="14"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr>`;
+  const footerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
+    `<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">`+
+    `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="right"/></w:pPr>`+
+    `<w:r>${ftrRPr}<w:t xml:space="preserve">Druck: ${escX(druckStr)}   ·   Seite </w:t></w:r>`+
+    `<w:fldSimple w:instr=" PAGE "><w:r>${ftrRPr}<w:t>1</w:t></w:r></w:fldSimple>`+
+    `</w:p></w:ftr>`;
+
   const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
-    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>`+
+    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"`+
+    ` xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>`+
     pages+
     `<w:p/>`+
-    `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>`+
-    `<w:pgMar w:top="720" w:right="1134" w:bottom="720" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/>`+
+    `<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/>`+
+    `<w:pgMar w:top="720" w:right="1134" w:bottom="720" w:left="1134" w:header="0" w:footer="360" w:gutter="0"/>`+
     `</w:sectPr></w:body></w:document>`;
 
   const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
@@ -956,6 +979,7 @@ function buildPrueferDocx(d) {
       `<Default Extension="xml" ContentType="application/xml"/>`+
       `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>`+
       `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>`+
+      `<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>`+
       `</Types>`)],
     ['_rels/.rels', enc.encode(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
@@ -964,10 +988,12 @@ function buildPrueferDocx(d) {
       `</Relationships>`)],
     ['word/document.xml', enc.encode(docXml)],
     ['word/styles.xml', enc.encode(stylesXml)],
+    ['word/footer1.xml', enc.encode(footerXml)],
     ['word/_rels/document.xml.rels', enc.encode(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
       `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
       `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`+
+      `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>`+
       `</Relationships>`)],
   ]);
 }
