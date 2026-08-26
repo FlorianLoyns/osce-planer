@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2c4a6e">
 <title>OSCE-Rotationsplan</title>
 
-<meta name="description" content="Rotationspläne für OSCE-Prüfungen erstellen – automatische Rotationslogik, editierbare Pausenzeiten, drei Word-Exporte. Alles in einer HTML-Datei, offline nutzbar.">
+<meta name="description" content="Rotationspläne für OSCE-Prüfungen erstellen – automatische Rotationslogik, Aufteilung auf mehrere Prüfungstage, editierbare Pausenzeiten, drei Word-Exporte. Alles in einer HTML-Datei, offline nutzbar.">
 <link rel="canonical" href="https://florianloyns.github.io/osce-planer/">
 <meta name="robots" content="index,follow">
 
@@ -14,21 +14,21 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://florianloyns.github.io/osce-planer/">
 <meta property="og:title" content="OSCE-Rotationsplan">
-<meta property="og:description" content="Automatische Rotationslogik, editierbare Pausenzeiten, drei Word-Exporte – offline nutzbar.">
+<meta property="og:description" content="Automatische Rotationslogik, Aufteilung auf mehrere Prüfungstage, editierbare Pausenzeiten, drei Word-Exporte – offline nutzbar.">
 <meta property="og:image" content="https://florianloyns.github.io/osce-planer/og-image.png">
 <meta property="og:image:secure_url" content="https://florianloyns.github.io/osce-planer/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="OSCE-Prüfungen planen – Rotationsplaner für die Pflegeausbildung">
+<meta property="og:image:alt" content="OSCE-Prüfungen planen – Rotationsplaner für die Pflegeausbildung, auch über mehrere Prüfungstage">
 <meta property="og:locale" content="de_DE">
 
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="OSCE-Rotationsplan">
-<meta name="twitter:description" content="Automatische Rotationslogik, editierbare Pausenzeiten, drei Word-Exporte – offline nutzbar.">
+<meta name="twitter:description" content="Automatische Rotationslogik, Aufteilung auf mehrere Prüfungstage, editierbare Pausenzeiten, drei Word-Exporte – offline nutzbar.">
 <meta name="twitter:image" content="https://florianloyns.github.io/osce-planer/og-image.png">
-<meta name="twitter:image:alt" content="OSCE-Prüfungen planen – Rotationsplaner für die Pflegeausbildung">
+<meta name="twitter:image:alt" content="OSCE-Prüfungen planen – Rotationsplaner für die Pflegeausbildung, auch über mehrere Prüfungstage">
 <style>
   :root {
     --accent: #2C4A6E;
@@ -83,10 +83,95 @@
     accent-color: var(--accent);
   }
 
-  .top-bar { background: var(--bg); border-bottom: 1px solid var(--border-light); box-shadow: var(--shadow-sm); padding: 13px 0; position: sticky; top: 0; z-index: 100; }
-  .top-bar-inner { max-width: 980px; margin: 0 auto; padding: 0 18px; display:flex; align-items:center; justify-content:space-between; }
+  .top-bar { background: var(--bg); border-bottom: 1px solid var(--border-light); box-shadow: var(--shadow-sm); padding: 11px 0; position: sticky; top: 0; z-index: 100; }
+  .top-bar-inner { max-width: 980px; margin: 0 auto; padding: 0 18px; display:flex; align-items:center; justify-content:space-between; gap: 12px; }
   .top-bar h1 { font-size: 20px; font-weight: 800; letter-spacing: -.3px; line-height: 1.2; }
   .top-bar .sub { font-size: 11px; font-weight: 500; color: var(--subtle); margin-top: 2px; letter-spacing: .3px; text-transform: uppercase; }
+  .brand { display:flex; align-items:center; gap:11px; min-width:0; }
+  .brand-mark { width:38px; height:38px; border-radius:10px; background:var(--accent); color:#fff; display:grid; place-items:center; flex-shrink:0; }
+  .top-bar-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .status-chip {
+    display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600;
+    color:var(--subtle); background:var(--muted); border:1px solid var(--border-light);
+    border-radius:999px; padding:6px 12px; white-space:nowrap; transition:color .15s;
+  }
+  .status-chip .dot { width:7px; height:7px; border-radius:50%; background:#94a3b8; flex-shrink:0; }
+  .status-chip.live { color:var(--accent-sec); border-color:var(--accent); }
+  .status-chip.live .dot { background:#16a34a; }
+  @media (max-width: 720px) { .status-chip { display:none; } .top-bar .sub { display:none; } }
+
+  /* Mehrtages-Elemente */
+  .day-dates { display:flex; flex-direction:column; gap:7px; }
+  .day-date-row { display:flex; align-items:center; gap:9px; }
+  .day-date-row .lbl { font-size:11px; font-weight:700; color:var(--subtle); text-transform:uppercase; letter-spacing:.4px; width:42px; flex-shrink:0; }
+  .split-preview {
+    border:1px dashed var(--border); border-radius:8px; padding:9px 11px;
+    font-size:12px; color:var(--subtle); margin-bottom:11px; background:var(--bg); line-height:1.5;
+  }
+  .split-preview .d + .d { margin-top:3px; }
+  .split-preview b { color:var(--text); font-weight:700; }
+  .split-preview.warn { border-style:solid; border-color:#F59E0B; color:#B45309; background:#FFFBEB; }
+  .daybar { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .daytab {
+    border:1px solid var(--border); background:var(--bg); color:var(--subtle);
+    font-family:inherit; font-size:12px; font-weight:700; padding:6px 13px;
+    border-radius:999px; cursor:pointer; transition:all .15s; white-space:nowrap;
+  }
+  .daytab:hover { border-color:var(--accent); color:var(--accent-sec); }
+  .daytab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .daytab .cnt { font-weight:500; opacity:.75; }
+  .day-pane { display:none; }
+  .day-pane.active { display:block; }
+  .day-meta { font-size:12px; color:var(--subtle); margin-bottom:9px; }
+  .day-meta strong { color:var(--text); }
+
+  /* Veralteter Plan: Vorschau tritt zurück, Hinweis darüber */
+  .stale-bar {
+    display:none; align-items:flex-start; gap:9px; margin-bottom:12px;
+    border:1px solid #F59E0B; background:#FFFBEB; color:#92400E;
+    border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.45;
+  }
+  .stale-bar svg { flex-shrink:0; margin-top:1px; }
+  .stale-bar b { display:block; font-weight:700; }
+  .stale-bar button {
+    margin-top:7px; border:1px solid #B45309; background:#B45309; color:#fff;
+    font-family:inherit; font-size:12px; font-weight:700; padding:5px 12px;
+    border-radius:6px; cursor:pointer;
+  }
+  .stale-bar button:hover { opacity:.88; }
+  #previewArea.stale { opacity:.42; filter:grayscale(.55); pointer-events:none; }
+  .status-chip.stale { color:#B45309; border-color:#F59E0B; }
+  .status-chip.stale .dot { background:#F59E0B; }
+
+  /* Zeitleiste je Gruppe – ersetzt die frühere gemeinsame Kopfzeile */
+  .pt tr.thr th {
+    background:#2C4A6E; color:#fff; padding:6px 8px; font-size:11px; font-weight:600;
+    text-align:center; white-space:nowrap; border-right:1px solid rgba(255,255,255,0.08);
+  }
+  .pt tr.thr th:first-child { text-align:left; padding-left:12px; min-width:150px; }
+  .pt tr.thr th:nth-child(2) { min-width:32px; }
+
+  /* Stationsbezeichnungen */
+  details.stations { margin-bottom:12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); }
+  details.stations > summary {
+    list-style:none; cursor:pointer; padding:8px 11px; font-size:12px; font-weight:700;
+    color:var(--subtle); text-transform:uppercase; letter-spacing:.4px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  details.stations > summary::-webkit-details-marker { display:none; }
+  details.stations > summary::after { content:'▾'; font-size:11px; opacity:.7; }
+  details.stations[open] > summary::after { content:'▴'; }
+  details.stations > summary .badge {
+    font-size:11px; font-weight:700; text-transform:none; letter-spacing:0;
+    color:var(--accent-sec); background:var(--accent-light); border-radius:999px; padding:2px 8px;
+  }
+  .station-rows { padding:0 11px 11px; display:flex; flex-direction:column; gap:6px; max-height:290px; overflow-y:auto; }
+  .station-row { display:flex; align-items:center; gap:8px; }
+  .station-row .num {
+    width:24px; height:24px; flex-shrink:0; border-radius:6px; background:var(--accent-light);
+    color:var(--accent-sec); font-size:11px; font-weight:700; display:grid; place-items:center;
+  }
+  .station-row input { font-size:13px; padding:6px 9px; }
 
   .container { max-width: 980px; margin: 0 auto; padding: 20px 18px; display: grid; grid-template-columns: 310px 1fr; gap: 18px; align-items: start; }
   @media (max-width: 760px) { .container { grid-template-columns: 1fr; } }
@@ -110,7 +195,7 @@
   input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(44,74,110,0.15); }
 
   .hint-text { font-size: 12px; color: var(--subtle); margin-top: 5px; }
-  .student-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-top: 7px; }
+  .student-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--accent-light); color: var(--accent-sec); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-top: 7px; }
 
   .btn-primary { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: none; background: var(--accent); color: #fff; width: 100%; margin-top: 4px; transition: all .15s; }
   .btn-primary:hover { background: var(--accent-hover); box-shadow: var(--shadow-md); }
@@ -122,7 +207,7 @@
   .btn-export-sec:disabled { border-color: #94a3b8; color: #94a3b8; cursor: not-allowed; background: var(--bg); }
 
   .export-status { text-align: center; font-size: 13px; color: var(--subtle); margin-top: 8px; min-height: 18px; }
-  .export-status.ok { color: var(--success); font-weight: 700; }
+  .export-status.ok { color: var(--accent-sec); font-weight: 700; }
   .export-status.err { color: #dc2626; }
 
   .pt tr.pause-row td { background: #fff; padding: 5px 12px; border-bottom: 1px solid #f0f4f8; text-align: left; }
@@ -165,6 +250,10 @@
     .section { box-shadow: none; border: none; padding: 0; }
     .section-head { display: none; }
     footer { display: none; }
+    .daybar, .stale-bar { display: none !important; }
+    .day-pane { display: block !important; }
+    .day-pane + .day-pane { break-before: page; page-break-before: always; }
+    .pause-edit { border: none !important; background: transparent !important; -webkit-appearance: none; appearance: none; }
   }
 </style>
 </head>
@@ -172,14 +261,24 @@
 
 <div class="top-bar">
   <div class="top-bar-inner">
-    <div>
-      <h1>OSCE-Rotationsplan</h1>
-      <div class="sub">Objective Structured Clinical Examination</div>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z"/><path d="M16 5h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2"/><path d="m9 12 1.5 1.5L14 10"/><path d="M9 17h6"/></svg>
+      </div>
+      <div style="min-width:0">
+        <h1>OSCE-Rotationsplan</h1>
+        <div class="sub">Objective Structured Clinical Examination &middot; Pflegeausbildung</div>
+      </div>
+    </div>
+    <div class="top-bar-actions">
+    <div class="status-chip" id="statusChip" role="status" aria-live="polite">
+      <span class="dot"></span><span id="statusChipText">Noch kein Plan erzeugt</span>
     </div>
     <button class="icon-btn" id="theme-btn" aria-label="Farbschema umschalten">
       <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
       <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </button>
+    </div>
   </div>
 </div>
 
@@ -189,16 +288,23 @@
       <div class="section-head"><div class="n">1</div><h2>Einstellungen</h2></div>
       <div class="section-body">
         <div class="field"><label>Kursbezeichnung / Event</label><input type="text" id="kursname" value="Examenskurs 26A" placeholder="z. B. GP 2025/08B"></div>
-        <div class="field"><label>Prüfungsdatum</label><input type="date" id="datum"></div>
         <div class="row2">
+          <div class="field half"><label>Prüfungstage</label><input type="number" id="anzTage" value="1" min="1" max="5"></div>
           <div class="field half"><label>Startzeit</label><input type="time" id="startzeit" value="07:30"></div>
+        </div>
+        <div class="field"><label id="dayDatesLabel">Prüfungsdatum</label><div class="day-dates" id="dayDates"></div></div>
+        <div class="row2">
           <div class="field half"><label>Min. pro Station</label><input type="number" id="minPro" value="15" min="5" max="60" step="5"></div>
+          <div class="field half"><label>Anz. Stationen</label><input type="number" id="anzahlSt" value="8" min="2" max="16"></div>
         </div>
         <div class="row2">
-          <div class="field half"><label>Anz. Stationen</label><input type="number" id="anzahlSt" value="8" min="2" max="16"></div>
           <div class="field half"><label>Schüler/Gruppe</label><input type="number" id="proGruppe" value="8" min="1" max="8"><div class="hint-text" id="proGruppeHint">max. = Stationsanzahl</div></div>
+          <div class="field half"><label>Pause (Min.)</label><input type="number" id="pause" value="15" min="0" max="60" step="5" onchange="updateAllPauses(this.value)"></div>
         </div>
-        <div class="field"><label>Pause zw. Gruppen (Min.)</label><input type="number" id="pause" value="15" min="0" max="60" step="5" oninput="updateAllPauses(this.value)"></div>
+        <details class="stations" id="stationsBox">
+          <summary>Stationsbezeichnungen <span class="badge" id="stationBadge">optional</span></summary>
+          <div class="station-rows" id="stationNames"></div>
+        </details>
       </div>
     </div>
     <div class="section">
@@ -218,6 +324,11 @@
           <input type="checkbox" id="evenDist" style="width:15px;height:15px;accent-color:var(--accent);flex-shrink:0;" checked>
           Gruppen gleichmäßig verteilen
         </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--subtle);margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="showIdle" style="width:15px;height:15px;accent-color:var(--accent);flex-shrink:0;" checked onchange="toggleIdle(this.checked)">
+          Leerplätze in der Rotation anzeigen
+        </label>
+        <div class="split-preview" id="splitPreview" style="display:none;"></div>
         <button class="btn-primary" onclick="generatePlan()">Plan generieren</button>
       </div>
     </div>
@@ -228,6 +339,15 @@
       <div class="section-head"><div class="n">3</div><h2>Vorschau &amp; Export</h2></div>
       <div class="section-body">
         <div id="metaInfo" class="meta-info"></div>
+        <div class="stale-bar" id="staleBar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <div>
+            <b>Einstellungen geändert</b>
+            Die Vorschau unten und die Word-Dateien geben noch den vorherigen Stand wieder. Bitte neu generieren.
+            <button type="button" onclick="generatePlan()">Plan neu generieren</button>
+          </div>
+        </div>
+        <div id="dayBar" class="daybar" style="display:none;" role="tablist"></div>
         <div id="previewArea"><div class="empty-state"><p>Einstellungen ausfüllen und Plan generieren.</p></div></div>
         <button class="btn-export" id="exportBtn" disabled onclick="exportWord()">Rotationsplan exportieren</button>
         <button class="btn-export-sec" id="exportPrueferBtn" disabled onclick="exportPruefer()">Prüfer-Listen exportieren</button>
@@ -241,7 +361,111 @@
 </div>
 
 <script>
-document.getElementById('datum').valueAsDate = new Date();
+const MAX_TAGE = 5;
+let planDays = [];
+let activeDay = 0;
+let planStale = false;
+const EXPORT_BTNS = ['exportBtn', 'exportPrueferBtn', 'exportSchilderBtn'];
+const FELD_NAMEN = {
+  anzTage: 'Prüfungstage', minPro: 'Min. pro Station',
+  anzahlSt: 'Anz. Stationen', proGruppe: 'Schüler/Gruppe', pause: 'Pause'
+};
+const PFLICHT_ZAHLEN = ['anzTage', 'minPro', 'anzahlSt', 'proGruppe', 'pause'];
+
+/* ---------- Datumshilfen ---------- */
+function isoToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate());
+}
+function isoNextWorkday(iso) {
+  // Mittags-Zeitstempel vermeidet Sommerzeit-Sprünge
+  const d = new Date(iso + 'T12:00:00');
+  do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6);
+  return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate());
+}
+function getTage() {
+  const v = parseInt(document.getElementById('anzTage').value) || 1;
+  return Math.max(1, Math.min(MAX_TAGE, v));
+}
+function getDayDates() {
+  return [...document.querySelectorAll('#dayDates input')].map(i => i.value);
+}
+
+/* Datumsfelder aufbauen – vorhandene Eingaben bleiben erhalten */
+function renderDayDates() {
+  const n = getTage();
+  const wrap = document.getElementById('dayDates');
+  const alt = getDayDates();
+  let prev = alt[0] || isoToday();
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const val = i === 0 ? prev : (alt[i] || (prev = isoNextWorkday(prev)));
+    if (i > 0) prev = val;
+    const lbl = n > 1 ? '<span class="lbl">Tag ' + (i+1) + '</span>' : '';
+    html += '<div class="day-date-row">' + lbl +
+      '<input type="date" id="datum' + i + '" value="' + val + '" onchange="onDayDateChange(' + i + ')">' +
+      '</div>';
+  }
+  wrap.innerHTML = html;
+  document.getElementById('dayDatesLabel').textContent = n > 1 ? 'Datum je Tag' : 'Prüfungsdatum';
+  updateSplitPreview();
+  markStale();
+}
+
+/* Ändert sich Tag 1, rücken die Folgetage mit – einzeln gesetzte Tage bleiben sonst stehen */
+function onDayDateChange(idx) {
+  if (idx === 0) {
+    const inputs = [...document.querySelectorAll('#dayDates input')];
+    let prev = inputs[0].value || isoToday();
+    for (let i = 1; i < inputs.length; i++) {
+      prev = isoNextWorkday(prev);
+      inputs[i].value = prev;
+    }
+  }
+  updateSplitPreview();
+  markStale();
+}
+
+/* ---------- Stationsbezeichnungen (optional) ---------- */
+function getStationNames() {
+  return [...document.querySelectorAll('#stationNames input')].map(i => stripCtrl(i.value).trim());
+}
+function renderStationNames() {
+  const n = Math.max(2, Math.min(16, readInt('anzahlSt') || 8));
+  const alt = getStationNames();
+  document.getElementById('stationNames').innerHTML = Array.from({length: n}, (_, i) =>
+    '<div class="station-row"><span class="num">' + (i + 1) + '</span>' +
+    '<input type="text" id="stName' + i + '" value="' + escX(alt[i] || '') + '" ' +
+    'placeholder="z. B. Blutdruckmessung" aria-label="Bezeichnung für Station ' + (i + 1) + '" ' +
+    'oninput="updateStationBadge(); markStale();"></div>').join('');
+  updateStationBadge();
+}
+function updateStationBadge() {
+  const n = getStationNames().filter(Boolean).length;
+  document.getElementById('stationBadge').textContent = n ? n + ' benannt' : 'optional';
+}
+
+/* ---------- Veralteter Plan ---------- */
+function markStale() {
+  if (!planDays.length || planStale) return;
+  planStale = true;
+  EXPORT_BTNS.forEach(id => document.getElementById(id).disabled = true);
+  document.getElementById('staleBar').style.display = 'flex';
+  document.getElementById('previewArea').classList.add('stale');
+  document.getElementById('exportStatus').textContent = '';
+  updateStatusChip();
+  // Die Verteilungsvorschau zeigt bei aktuellem Plan dessen echte Zeiten –
+  // sobald er veraltet ist, muss sie auf die Schätzung zurückfallen.
+  updateSplitPreview();
+}
+function clearStale() {
+  planStale = false;
+  EXPORT_BTNS.forEach(id => document.getElementById(id).disabled = false);
+  document.getElementById('staleBar').style.display = 'none';
+  document.getElementById('previewArea').classList.remove('stale');
+  updateStatusChip();
+  updateSplitPreview();
+}
 
 function syncProGruppeMax() {
   const anzSt = parseInt(document.getElementById('anzahlSt').value) || 8;
@@ -250,18 +474,68 @@ function syncProGruppeMax() {
   if (parseInt(proGruppeEl.value) > anzSt) proGruppeEl.value = anzSt;
   document.getElementById('proGruppeHint').textContent = '≤ Stationsanzahl (' + anzSt + ')';
 }
-document.getElementById('anzahlSt').addEventListener('input', syncProGruppeMax);
+document.getElementById('anzahlSt').addEventListener('input', () => {
+  syncProGruppeMax(); renderStationNames(); updateSplitPreview();
+});
 syncProGruppeMax();
 document.getElementById('nameInput').addEventListener('input', () => {
   const n = getNames().length;
   document.getElementById('studentBadge').style.display = n ? 'inline-flex' : 'none';
   document.getElementById('studentCount').textContent = n;
+  updateSplitPreview();
 });
+['anzTage'].forEach(id => document.getElementById(id).addEventListener('input', renderDayDates));
+['startzeit','minPro','proGruppe','pause'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateSplitPreview));
+['evenDist','shuffleNames'].forEach(id =>
+  document.getElementById(id).addEventListener('change', updateSplitPreview));
+// Jede planrelevante Änderung entwertet einen bereits erzeugten Plan
+['kursname','anzTage','startzeit','minPro','anzahlSt','proGruppe','nameInput'].forEach(id =>
+  document.getElementById(id).addEventListener('input', markStale));
+['evenDist','shuffleNames'].forEach(id =>
+  document.getElementById(id).addEventListener('change', markStale));
+PFLICHT_ZAHLEN.forEach(id =>
+  document.getElementById(id).addEventListener('change', e => clampField(e.target)));
+renderDayDates();
+renderStationNames();
 
-let planData = null;
-function getNames() { return document.getElementById('nameInput').value.split('\n').map(s=>s.trim()).filter(Boolean); }
+/* Aus Word oder Excel kopierte Namen können Steuerzeichen enthalten (etwa 0x0B
+   für einen weichen Zeilenumbruch). In XML 1.0 sind die nicht erlaubt – sie
+   machen die erzeugte .docx unlesbar, ohne dass hier etwas auffällt. */
+function stripCtrl(v) {
+  return String(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').replace(/[ \t]+/g, ' ');
+}
+function getNames() {
+  return document.getElementById('nameInput').value.split('\n').map(v => stripCtrl(v).trim()).filter(Boolean);
+}
+function findDuplicates(list) {
+  const gesehen = new Map(), doppelt = [];
+  list.forEach(n => {
+    const k = n.toLowerCase().replace(/\s+/g, ' ');
+    if (gesehen.has(k)) { if (!doppelt.includes(gesehen.get(k))) doppelt.push(gesehen.get(k)); }
+    else gesehen.set(k, n);
+  });
+  return doppelt;
+}
+/* Zahlenfelder auf ihren erlaubten Bereich zurechtrücken – sichtbar im Feld,
+   damit nie etwas anderes geplant wird als das, was dort steht. */
+function clampField(el) {
+  if (!el || el.value.trim() === '') return;
+  let v = parseInt(el.value, 10);
+  if (isNaN(v)) { el.value = ''; return; }
+  const mn = parseInt(el.min, 10), mx = parseInt(el.max, 10);
+  if (!isNaN(mn)) v = Math.max(mn, v);
+  if (!isNaN(mx)) v = Math.min(mx, v);
+  if (String(v) !== el.value) el.value = String(v);
+}
+function readInt(id) {
+  const raw = document.getElementById(id).value.trim();
+  if (raw === '') return null;
+  const v = parseInt(raw, 10);
+  return isNaN(v) ? null : v;
+}
 function p2(n) { return String(n).padStart(2,'0'); }
-function ft(m) { return p2(Math.floor(m/60))+':'+p2(m%60); }
+function ft(m) { const v = Math.max(0, Math.round(m)); return p2(Math.floor(v/60))+':'+p2(v%60); }
 function toMin(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
 function fmtDate(s) { if(!s)return''; return new Date(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}); }
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -287,184 +561,452 @@ function buildRotation(groupSize, anzSt) {
   });
 }
 
-function updateAllPauses(val) {
-  if (!planData) return;
-  const p = parseInt(val) || 0;
-  planData.pause = p;
-  planData.pauses = planData.pauses.map(() => p);
-  const startM = planData.schedule[0].gStart;
-  const {minPro, anzSt, pauses} = planData;
-  let cur = startM;
-  planData.schedule = planData.schedule.map((g, gi) => {
-    const gs = cur;
-    const slots = Array.from({length:anzSt}, (_,s) => ({start:gs+s*minPro, end:gs+(s+1)*minPro}));
-    const pauseNach = gi < pauses.length ? pauses[gi] : 0;
-    cur = gs + anzSt*minPro + pauseNach;
-    return {...g, gStart:gs, gEnd:gs+anzSt*minPro, slots, pauseNach};
-  });
-  const scrollY = window.scrollY;
-  renderPreview(planData);
-  window.scrollTo(0, scrollY);
+function freePaths(g, anzSt) {
+  // Ein Durchgang ist ein Lateinisches Quadrat: jeder Platz hat einen Startversatz.
+  // Nicht besetzte Startversätze ergeben die Leerplätze – jeder mit eigener
+  // Stationsfolge, exakt wie eine Schülerzeile.
+  const used = new Set(g.rows.map(r => r.stations[0] - 1));
+  const paths = [];
+  for (let o = 0; o < anzSt; o++) {
+    if (!used.has(o)) paths.push(Array.from({length: anzSt}, (_, s) => ((o + s) % anzSt) + 1));
+  }
+  return paths.slice(0, Math.max(0, anzSt - g.rows.length));
 }
 
-function updatePause(idx, val) {
-  if (!planData) return;
-  planData.pauses[idx] = parseInt(val) || 0;
-  // Plan neu berechnen mit aktualisierten Pausen
-  const startM = planData.schedule[0].gStart;
-  const {minPro, anzSt, pauses} = planData;
-  let cur = startM;
-  planData.schedule = planData.schedule.map((g, gi) => {
-    const gs = cur;
-    const slots = Array.from({length:anzSt}, (_,s) => ({start:gs+s*minPro, end:gs+(s+1)*minPro}));
-    const pauseNach = gi < pauses.length ? pauses[gi] : 0;
-    cur = gs + anzSt*minPro + pauseNach;
-    return {...g, gStart:gs, gEnd:gs+anzSt*minPro, slots, pauseNach};
+/* ============================================================
+   Aufteilung auf Prüfungstage
+   ============================================================ */
+
+/* Die Länge des längsten Tages ist ceil(Gruppen/Tage) Blöcke. Zusätzliche
+   Gruppen zu bilden verlängert deshalb nur den kürzeren Tag, ohne den
+   längeren zu verkürzen – die minimale Gruppenzahl ist immer die beste. */
+function computeSplit(nNames, tage, perGrp, evenDist) {
+  const G = Math.max(1, Math.ceil(nNames / perGrp));
+  const tageEff = Math.max(1, Math.min(tage, G));
+  const gb = Math.floor(G / tageEff), gr = G % tageEff;
+  const groupsPerDay = Array.from({length: tageEff}, (_, i) => gb + (i < gr ? 1 : 0));
+
+  let groupSizes;
+  if (evenDist) {
+    const nb = Math.floor(nNames / G), nr = nNames % G;
+    groupSizes = Array.from({length: G}, (_, i) => nb + (i < nr ? 1 : 0));
+  } else {
+    groupSizes = [];
+    let left = nNames;
+    while (left > 0) { groupSizes.push(Math.min(perGrp, left)); left -= perGrp; }
+  }
+  return {G, tageEff, groupsPerDay, groupSizes, gekuerzt: tageEff < tage};
+}
+
+function fmtDauer(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  return h > 0 ? h + ' Std. ' + m + ' Min.' : m + ' Min.';
+}
+
+/* Vorschau der Aufteilung – noch bevor ein Plan erzeugt wird */
+function updateSplitPreview() {
+  const box = document.getElementById('splitPreview');
+  const n = getNames().length;
+  const tage = getTage();
+  const perGrp = parseInt(document.getElementById('proGruppe').value) || 8;
+  const anzSt = parseInt(document.getElementById('anzahlSt').value) || 8;
+  const minPro = parseInt(document.getElementById('minPro').value) || 15;
+  const pause = parseInt(document.getElementById('pause').value) || 0;
+  const startM = toMin(document.getElementById('startzeit').value || '07:30');
+  const evenDist = document.getElementById('evenDist').checked;
+
+  if (!n || perGrp < 1 || anzSt < 2) { box.style.display = 'none'; return; }
+
+  const sp = computeSplit(n, tage, perGrp, evenDist);
+  const dates = getDayDates();
+  let gi = 0, html = '', warn = false;
+
+  // Liegt ein aktueller Plan vor, der zur Aufteilung passt, dessen echte Zeiten
+  // zeigen – sonst widerspricht die Vorschau individuell angepassten Pausen.
+  const ausPlan = planDays.length && !planStale &&
+    planDays.length === sp.groupsPerDay.length &&
+    planDays.every((d, i) => d.schedule.length === sp.groupsPerDay[i] &&
+                             d.anzSt === anzSt && d.minPro === minPro);
+  const zeiten = di => {
+    if (ausPlan) {
+      const d = planDays[di];
+      return [d.schedule[0].gStart, d.schedule[d.schedule.length - 1].gEnd];
+    }
+    const cnt = sp.groupsPerDay[di];
+    return [startM, startM + cnt * anzSt * minPro + Math.max(0, cnt - 1) * pause];
+  };
+
+  if (perGrp > anzSt) {
+    box.className = 'split-preview warn';
+    box.innerHTML = 'Schüler pro Gruppe (' + perGrp + ') überschreitet die Stationsanzahl (' + anzSt + ').';
+    box.style.display = 'block';
+    return;
+  }
+  if (sp.gekuerzt) {
+    warn = true;
+    html += '<div class="d">Bei ' + n + ' Namen und max. ' + perGrp + ' pro Gruppe entstehen nur ' +
+            sp.G + ' Gruppe(n) – geplant wird daher auf <b>' + sp.tageEff + ' Tag(e)</b> statt ' + tage + '.</div>';
+  }
+
+  sp.groupsPerDay.forEach((cnt, di) => {
+    const sizes = sp.groupSizes.slice(gi, gi + cnt);
+    gi += cnt;
+    const kopf = sizes.reduce((a, b) => a + b, 0);
+    const [von, bis] = zeiten(di);
+    const label = sp.groupsPerDay.length > 1 ? 'Tag ' + (di + 1) : 'Prüfungstag';
+    const dat = dates[di] ? ' (' + fmtDate(dates[di]) + ')' : '';
+    html += '<div class="d"><b>' + label + dat + ':</b> ' + cnt + ' Gruppe(n) · ' + kopf +
+            ' Schüler · ' + ft(von) + '–' + ft(bis) + ' · ' + fmtDauer(bis - von) + '</div>';
   });
-  // Metainfo + Vorschau aktualisieren ohne scroll-jump
-  const scrollY = window.scrollY;
-  renderPreview(planData);
-  window.scrollTo(0, scrollY);
+
+  const leer = sp.groupSizes.reduce((a, sz) => a + (anzSt - sz), 0);
+  if (leer > 0) html += '<div class="d">Gruppengrößen: ' + sp.groupSizes.join(' · ') + ' — ' + leer + ' Leerplatz/Leerplätze insgesamt.</div>';
+
+  const dups = findDuplicates(getNames());
+  if (dups.length) {
+    warn = true;
+    html += '<div class="d"><b>' + dups.length + ' doppelte(r) Name(n):</b> ' +
+            dups.slice(0, 4).map(esc).join('; ') + (dups.length > 4 ? ' …' : '') + '</div>';
+  }
+  const zuLang = [];
+  sp.groupsPerDay.forEach((cnt, di) => {
+    const [von, ende] = zeiten(di);
+    if (ende >= 24 * 60) zuLang.push('Tag ' + (di + 1) + ' endet nach Mitternacht');
+    else if (ende - von > 10 * 60) zuLang.push('Tag ' + (di + 1) + ' dauert über 10 Stunden');
+  });
+  if (zuLang.length) { warn = true; html += '<div class="d"><b>' + zuLang.join(' · ') + '.</b></div>'; }
+
+  box.className = 'split-preview' + (warn ? ' warn' : '');
+  box.innerHTML = html;
+  box.style.display = 'block';
+}
+
+/* ============================================================
+   Planberechnung
+   ============================================================ */
+
+/* Zeitraster eines Tages aus Startzeit, Stationsdauer und Pausen neu ableiten */
+function recalcDay(d) {
+  let cur = d.startM;
+  d.schedule = d.schedule.map((g, gi) => {
+    const gs = cur;
+    const slots = Array.from({length: d.anzSt}, (_, si) => ({start: gs + si * d.minPro, end: gs + (si + 1) * d.minPro}));
+    const pauseNach = gi < d.pauses.length ? d.pauses[gi] : 0;
+    cur = gs + d.anzSt * d.minPro + pauseNach;
+    return {...g, gStart: gs, gEnd: gs + d.anzSt * d.minPro, slots, pauseNach};
+  });
+}
+
+function updateAllPauses(val) {
+  if (!planDays.length) return;
+  if (String(val).trim() === '') return;   // beim Leeren des Feldes nichts überschreiben
+  const p = Math.max(0, Math.min(120, parseInt(val, 10) || 0));
+  // Einzeln angepasste Pausen nicht kommentarlos einebnen
+  const abweichend = planDays.some(d => d.pauses.some(x => x !== d.pause));
+  if (abweichend && !confirm('Einzeln angepasste Pausenzeiten werden auf ' + p +
+      ' Minuten zurückgesetzt.\n\nFortfahren?')) {
+    document.getElementById('pause').value = String(planDays[0].pause);
+    return;
+  }
+  planDays.forEach(d => {
+    d.pause = p;
+    d.pauses = d.pauses.map(() => p);
+    recalcDay(d);
+  });
+  const y = window.scrollY;
+  renderPreview();
+  updateSplitPreview();
+  window.scrollTo(0, y);
+}
+
+function updatePause(dayIdx, idx, src) {
+  const d = planDays[dayIdx];
+  if (!d) return;
+  // src ist im Normalfall das Eingabefeld selbst; ein blanker Wert ist ebenfalls erlaubt
+  const el = (src && typeof src === 'object' && 'value' in src) ? src : null;
+  if (el) clampField(el);
+  d.pauses[idx] = Math.max(0, Math.min(120, parseInt(el ? el.value : src, 10) || 0));
+  if (el) el.value = String(d.pauses[idx]);
+  recalcDay(d);
+  const y = window.scrollY;
+  renderPreview();
+  updateSplitPreview();
+  window.scrollTo(0, y);
+}
+
+function toggleIdle(checked) {
+  if (!planDays.length) return;
+  planDays.forEach(d => { d.showIdle = checked; });
+  const y = window.scrollY;
+  renderPreview();
+  window.scrollTo(0, y);
 }
 
 function generatePlan() {
   const rawNames = getNames();
   if (!rawNames.length) { alert('Bitte mindestens einen Namen eingeben.'); return; }
 
-  const kurs   = document.getElementById('kursname').value.trim()||'Kurs';
-  const datum  = document.getElementById('datum').value;
-  const startM = toMin(document.getElementById('startzeit').value||'07:30');
-  const minPro = parseInt(document.getElementById('minPro').value)||15;
-  const anzSt  = parseInt(document.getElementById('anzahlSt').value)||8;
-  const perGrp = parseInt(document.getElementById('proGruppe').value)||8;
-  const pause  = parseInt(document.getElementById('pause').value)||0;
-  const doShuffle = document.getElementById('shuffleNames').checked;
-  const doEvenDist = document.getElementById('evenDist').checked;
-
-  // Validierung
-  if (anzSt < 2) { alert('Mindestens 2 Stationen erforderlich.'); return; }
-  if (perGrp < 1) { alert('Mindestens 1 Schüler pro Gruppe erforderlich.'); return; }
-  if (perGrp > anzSt) {
-    alert(`Fehler: Schüler pro Gruppe (${perGrp}) darf die Stationsanzahl (${anzSt}) nicht überschreiten.\nBitte Einstellungen anpassen.`);
+  // Zahlenfelder erst zurechtrücken, dann strikt lesen. Leere Felder werden
+  // nicht mehr still durch Vorgabewerte ersetzt – sonst plant das Tool etwas
+  // anderes, als auf dem Bildschirm steht.
+  PFLICHT_ZAHLEN.forEach(id => clampField(document.getElementById(id)));
+  const fehlt = PFLICHT_ZAHLEN.filter(id => readInt(id) === null);
+  if (fehlt.length) {
+    alert('Bitte ausfüllen: ' + fehlt.map(id => FELD_NAMEN[id]).join(', ') + '.');
+    document.getElementById(fehlt[0]).focus();
+    return;
+  }
+  const startRaw = document.getElementById('startzeit').value;
+  if (!startRaw) {
+    alert('Bitte eine Startzeit angeben.');
+    document.getElementById('startzeit').focus();
     return;
   }
 
-  // Namen ggf. mischen
-  const names = doShuffle ? shuffle(rawNames) : [...rawNames];
+  const kurs   = stripCtrl(document.getElementById('kursname').value).trim() || 'Kurs';
+  const tage   = getTage();
+  const dates  = getDayDates();
+  const ohneDatum = dates.findIndex(d => !d);
+  if (ohneDatum !== -1) {
+    alert('Für Tag ' + (ohneDatum + 1) + ' fehlt das Datum.');
+    document.getElementById('datum' + ohneDatum).focus();
+    return;
+  }
+  const startM = toMin(startRaw);
+  const minPro = readInt('minPro');
+  const anzSt  = readInt('anzahlSt');
+  const perGrp = readInt('proGruppe');
+  const pause  = readInt('pause');
+  const stationNames = getStationNames().slice(0, anzSt);
+  const doShuffle  = document.getElementById('shuffleNames').checked;
+  const doEvenDist = document.getElementById('evenDist').checked;
+  const showIdle   = document.getElementById('showIdle').checked;
 
-  // Gruppen bilden
-  let groups = [];
-  if (doEvenDist) {
-    // Gleichmäßige Verteilung: Anzahl Gruppen berechnen, dann gleichmäßig aufteilen
-    const n = names.length;
-    const numGroups = Math.ceil(n / perGrp);
-    const baseSize = Math.floor(n / numGroups);
-    const remainder = n % numGroups;
-    // Erste `remainder` Gruppen bekommen baseSize+1, Rest bekommt baseSize
-    let idx = 0;
-    for (let g = 0; g < numGroups; g++) {
-      const size = g < remainder ? baseSize + 1 : baseSize;
-      groups.push(names.slice(idx, idx + size));
-      idx += size;
-    }
-  } else {
-    for (let i = 0; i < names.length; i += perGrp) groups.push(names.slice(i, i + perGrp));
+  if (perGrp > anzSt) {
+    alert('Fehler: Schüler pro Gruppe (' + perGrp + ') darf die Stationsanzahl (' + anzSt + ') nicht überschreiten.\nBitte Einstellungen anpassen.');
+    return;
   }
 
-  // Individuelle Pausen: Standard-Pause für alle, editierbar pro Übergang
-  // pauses[i] = Pause VOR Gruppe i+1 (also zwischen Gruppe i und i+1)
-  // Editierte Pausen nur übernehmen, wenn die Gruppenstruktur unverändert ist –
-  // sonst würden die Werte auf falsche Übergänge rutschen.
-  const numPauses = Math.max(0, groups.length - 1);
-  const reusePauses = planData && Array.isArray(planData.pauses)
-    && planData.pauses.length === numPauses && planData.pause === pause;
-  const pauses = Array.from({length: numPauses}, (_, i) =>
-    reusePauses ? planData.pauses[i] : pause);
+  // Mischen geschieht VOR der Aufteilung – die Namen verteilen sich dann
+  // auch über die Tage hinweg zufällig.
+  const names = doShuffle ? shuffle(rawNames) : [...rawNames];
+  const sp = computeSplit(names.length, tage, perGrp, doEvenDist);
 
-  // Rotation berechnen
-  let cur = startM;
-  const schedule = groups.map((grp, gi) => {
-    const gs = cur;
-    const slots = Array.from({length:anzSt}, (_,s) => ({start:gs+s*minPro, end:gs+(s+1)*minPro}));
-    const baseRotation = buildRotation(grp.length, anzSt);
-    const rows = grp.map((name, pi) => ({name, stations: baseRotation[pi]}));
-    const pauseNach = gi < pauses.length ? pauses[gi] : 0;
-    cur = gs + anzSt*minPro + pauseNach;
-    return {num:gi+1, gStart:gs, gEnd:gs+anzSt*minPro, slots, rows, pauseNach};
+  // Alle Auffälligkeiten in einer einzigen Rückfrage bündeln
+  const warnungen = [];
+  const dups = findDuplicates(names);
+  if (dups.length) {
+    warnungen.push('• ' + dups.length + ' doppelt vorkommende(r) Name(n): ' +
+      dups.slice(0, 4).join('; ') + (dups.length > 4 ? ' …' : ''));
+  }
+  if (sp.gekuerzt) {
+    warnungen.push('• Bei ' + names.length + ' Namen und max. ' + perGrp + ' pro Gruppe entstehen nur ' +
+      sp.G + ' Gruppe(n) – geplant wird auf ' + sp.tageEff + ' statt ' + tage + ' Tage.');
+  }
+  sp.groupsPerDay.forEach((cnt, di) => {
+    const ende = startM + cnt * anzSt * minPro + Math.max(0, cnt - 1) * pause;
+    if (ende >= 24 * 60) {
+      warnungen.push('• Tag ' + (di + 1) + ' endet rechnerisch erst um ' + ft(ende) +
+        ' Uhr, also nach Mitternacht.');
+    } else if (ende - startM > 10 * 60) {
+      warnungen.push('• Tag ' + (di + 1) + ' dauert ' + fmtDauer(ende - startM) +
+        ' (' + ft(startM) + ' bis ' + ft(ende) + ' Uhr).');
+    }
+  });
+  if (warnungen.length &&
+      !confirm('Bitte prüfen:\n\n' + warnungen.join('\n') + '\n\nTrotzdem fortfahren?')) return;
+
+  // Namen den Gruppen zuordnen
+  let cursor = 0;
+  const allGroups = sp.groupSizes.map(sz => names.slice(cursor, cursor += sz));
+
+  // Bereits editierte Pausen nur übernehmen, wenn die Struktur identisch ist –
+  // sonst würden die Werte auf falsche Übergänge rutschen.
+  const strukturGleich = planDays.length === sp.groupsPerDay.length &&
+    planDays.every((d, i) => d.pauses.length === Math.max(0, sp.groupsPerDay[i] - 1) && d.pause === pause);
+  const alt = planDays;
+
+  let gi = 0;
+  planDays = sp.groupsPerDay.map((cnt, di) => {
+    const dayGroups = allGroups.slice(gi, gi + cnt);
+    gi += cnt;
+    const numPauses = Math.max(0, dayGroups.length - 1);
+    const pauses = Array.from({length: numPauses}, (_, i) =>
+      strukturGleich ? alt[di].pauses[i] : pause);
+
+    const d = {
+      tag: di + 1,
+      datum: dates[di],
+      kurs, startM, minPro, anzSt, pause, pauses, showIdle, stationNames,
+      schedule: dayGroups.map((grp, k) => {
+        const baseRotation = buildRotation(grp.length, anzSt);
+        return {num: k + 1, rows: grp.map((name, pi) => ({name, stations: baseRotation[pi]})),
+                gStart: 0, gEnd: 0, slots: [], pauseNach: 0};
+      })
+    };
+    recalcDay(d);
+    return d;
   });
 
-
-  planData = {kurs, datum, minPro, anzSt, perGrp, pause, pauses, schedule};
-  renderPreview(planData);
-  document.getElementById('exportBtn').disabled = false;
-  document.getElementById('exportSchilderBtn').disabled = false;
-  document.getElementById('exportPrueferBtn').disabled = false;
+  activeDay = 0;
+  renderPreview();
+  clearStale();
   document.getElementById('exportStatus').textContent = '';
-
 }
 
-function renderPreview(d) {
+/* ============================================================
+   Vorschau
+   ============================================================ */
+
+function setActiveDay(i) {
+  activeDay = i;
+  document.querySelectorAll('#dayBar .daytab').forEach((b, k) => b.classList.toggle('active', k === i));
+  document.querySelectorAll('#previewArea .day-pane').forEach((p, k) => p.classList.toggle('active', k === i));
+}
+
+function updateStatusChip() {
+  const chip = document.getElementById('statusChip');
+  const txt = document.getElementById('statusChipText');
+  if (!planDays.length) {
+    chip.classList.remove('live', 'stale');
+    txt.textContent = 'Noch kein Plan erzeugt';
+    return;
+  }
+  const schueler = planDays.reduce((a, d) => a + d.schedule.reduce((x, g) => x + g.rows.length, 0), 0);
+  const gruppen  = planDays.reduce((a, d) => a + d.schedule.length, 0);
+  if (planStale) {
+    chip.classList.remove('live');
+    chip.classList.add('stale');
+    txt.textContent = 'Plan veraltet';
+    return;
+  }
+  chip.classList.remove('stale');
+  chip.classList.add('live');
+  txt.textContent = planDays.length + (planDays.length > 1 ? ' Tage' : ' Tag') +
+    ' · ' + gruppen + ' Gruppen · ' + schueler + ' Schüler';
+}
+
+function renderPreview() {
+  if (!planDays.length) return;
+  const total = planDays.length;
+  const schuelerGes = planDays.reduce((a, d) => a + d.schedule.reduce((x, g) => x + g.rows.length, 0), 0);
+
+  document.getElementById('metaInfo').innerHTML =
+    '<strong>' + esc(planDays[0].kurs) + '</strong> &nbsp;·&nbsp; ' +
+    schuelerGes + ' Schüler/innen &nbsp;·&nbsp; ' +
+    planDays[0].anzSt + ' Stationen &nbsp;·&nbsp; ' + planDays[0].minPro + ' Min./Station' +
+    (total > 1 ? ' &nbsp;·&nbsp; <strong>' + total + ' Prüfungstage</strong>' : '');
+
+  // Tab-Leiste
+  const bar = document.getElementById('dayBar');
+  if (total > 1) {
+    bar.innerHTML = planDays.map((d, i) =>
+      '<button type="button" class="daytab' + (i === activeDay ? ' active' : '') + '" role="tab" onclick="setActiveDay(' + i + ')">' +
+      'Tag ' + d.tag + ' <span class="cnt">· ' + fmtDate(d.datum) + '</span></button>').join('');
+    bar.style.display = 'flex';
+  } else {
+    bar.innerHTML = '';
+    bar.style.display = 'none';
+  }
+
+  document.getElementById('previewArea').innerHTML =
+    planDays.map((d, i) => renderDayPane(d, i, total)).join('');
+  updateStatusChip();
+}
+
+function renderDayPane(d, di, total) {
   const lastGroup = d.schedule[d.schedule.length - 1];
   const startTime = ft(d.schedule[0].gStart);
   const endTime   = ft(lastGroup.gEnd);
-  const totalMin  = lastGroup.gEnd - d.schedule[0].gStart;
-  const totalH    = Math.floor(totalMin / 60);
-  const totalM    = totalMin % 60;
-  const dauer     = totalH > 0 ? `${totalH} Std. ${totalM} Min.` : `${totalM} Min.`;
-  document.getElementById('metaInfo').innerHTML =
-    `<strong>${esc(d.kurs)}</strong> &nbsp;·&nbsp; ${fmtDate(d.datum)}<br>` +
-    `${d.anzSt} Stationen &nbsp;·&nbsp; ${d.minPro} Min./Station &nbsp;·&nbsp; ` +
-    `${d.schedule.length} Gruppe(n) &nbsp;·&nbsp; ` +
-    `<strong>${startTime} – ${endTime}</strong> &nbsp;·&nbsp; Gesamtdauer: <strong>${dauer}</strong>`;
-  let h = '<div class="preview-wrap"><table class="pt"><thead><tr><th>Name</th><th>Gr.</th>';
-  d.schedule[0].slots.forEach(sl => { h += `<th>${ft(sl.start)}<br><span style="opacity:.65;font-size:10px">${ft(sl.end)}</span></th>`; });
-  h += '</tr></thead><tbody>';
+  const dauer     = fmtDauer(lastGroup.gEnd - d.schedule[0].gStart);
+  const kopf      = d.schedule.reduce((a, g) => a + g.rows.length, 0);
+
+  let h = '<div class="day-pane' + (di === activeDay ? ' active' : '') + '">';
+  h += '<div class="day-meta">' +
+       (total > 1 ? '<strong>Tag ' + d.tag + '</strong> &nbsp;·&nbsp; ' : '') +
+       fmtDate(d.datum) + ' &nbsp;·&nbsp; ' + d.schedule.length + ' Gruppe(n) &nbsp;·&nbsp; ' +
+       kopf + ' Schüler/innen &nbsp;·&nbsp; <strong>' + startTime + ' – ' + endTime + '</strong>' +
+       ' &nbsp;·&nbsp; Gesamtdauer: <strong>' + dauer + '</strong></div>';
+
+  // Jede Gruppe bringt ihre eigene Zeitleiste mit – eine gemeinsame Kopfzeile
+  // wäre nur für die erste Gruppe richtig.
+  h += '<div class="preview-wrap"><table class="pt"><tbody>';
+
   d.schedule.forEach((g, gi) => {
-    // Pausenzeile zwischen Gruppen mit editierbarem Feld
     if (gi > 0) {
       const prevPause = d.schedule[gi-1].pauseNach;
       const pauseStart = d.schedule[gi-1].gEnd;
       const cols = 2 + d.anzSt;
-      h += `<tr class="pause-row"><td colspan="${cols}">`;
-      h += `<span class="pause-label">Pause:</span> `;
-      h += `<input class="pause-edit" type="number" min="0" max="120" step="5" value="${prevPause}" `;
-      h += `onchange="updatePause(${gi-1}, this.value)" style="width:54px;padding:2px 5px;border:1px solid #D1D9E0;border-radius:4px;font-size:12px;font-family:inherit;background:#fff;color:#1e293b;"> Min.`;
-      h += `<span class="pause-time"> &nbsp;·&nbsp; ${ft(pauseStart)} – ${ft(g.gStart)}</span>`;
-      h += `</td></tr>`;
+      h += '<tr class="pause-row"><td colspan="' + cols + '">';
+      h += '<span class="pause-label">Pause:</span> ';
+      h += '<input class="pause-edit" type="number" min="0" max="120" step="5" value="' + prevPause + '" ';
+      h += 'onchange="updatePause(' + di + ', ' + (gi-1) + ', this)" style="width:54px;padding:2px 5px;border:1px solid #D1D9E0;border-radius:4px;font-size:12px;font-family:inherit;background:#fff;color:#1e293b;"> Min.';
+      h += '<span class="pause-time"> &nbsp;·&nbsp; ' + ft(pauseStart) + ' – ' + ft(g.gStart) + '</span>';
+      h += '</td></tr>';
     }
-    const idleNote = g.rows.length < d.anzSt ? ` &nbsp;·&nbsp; <span style="color:#B45309;font-size:10px">${d.anzSt - g.rows.length} Station(en) unbelegt</span>` : '';
-    h += `<tr class="gh"><td colspan="${2+d.anzSt}">Gruppe ${g.num} &nbsp;·&nbsp; ${ft(g.gStart)} – ${ft(g.gEnd)}${idleNote}</td></tr>`;
+    const idleNote = (g.rows.length < d.anzSt && !d.showIdle)
+      ? ' &nbsp;·&nbsp; <span style="color:#B45309;font-size:10px">' + (d.anzSt - g.rows.length) + ' Station(en) unbelegt</span>' : '';
+    h += '<tr class="gh"><td colspan="' + (2 + d.anzSt) + '">Gruppe ' + g.num + ' &nbsp;·&nbsp; ' +
+         ft(g.gStart) + ' – ' + ft(g.gEnd) + idleNote + '</td></tr>';
+    h += '<tr class="thr"><th>Name</th><th>Gr.</th>';
+    g.slots.forEach(sl => {
+      h += '<th>' + ft(sl.start) + '<br><span style="opacity:.65;font-size:10px">' + ft(sl.end) + '</span></th>';
+    });
+    h += '</tr>';
     g.rows.forEach(row => {
-      h += `<tr><td>${esc(row.name)}</td><td style="font-weight:700;color:var(--accent)">${g.num}</td>`;
-      row.stations.forEach(s => { h += `<td><span class="sn">${s}</span></td>`; });
+      h += '<tr><td>' + esc(row.name) + '</td><td style="font-weight:700;color:var(--accent)">' + g.num + '</td>';
+      row.stations.forEach(st => { h += '<td><span class="sn">' + st + '</span></td>'; });
       h += '</tr>';
     });
+    if (d.showIdle) {
+      freePaths(g, d.anzSt).forEach(path => {
+        h += '<tr style="background:#FAFBFC"><td style="color:#94A3B8;font-style:italic">Platz frei</td>';
+        h += '<td style="color:#CBD5E1">' + g.num + '</td>';
+        path.forEach(st => { h += '<td style="color:#94A3B8">' + st + '</td>'; });
+        h += '</tr>';
+      });
+    }
   });
-  h += '</tbody></table></div>';
-  document.getElementById('previewArea').innerHTML = h;
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+/* Dateinamen einheitlich: Datum des ersten Tages, Typ, ggf. Tagesanzahl, Kurs */
+function dlName(typ, mitTagen = true) {
+  const d0 = planDays[0];
+  const suffix = (mitTagen && planDays.length > 1) ? '_' + planDays.length + 'Tage' : '';
+  return (d0.datum || 'Plan') + '_OSCE_' + typ + suffix + '_' +
+         d0.kurs.replace(/[^a-zA-Z0-9]/g, '_') + '.docx';
+}
+function download(bytes, name) {
+  const blob = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function exportWord() {
-  if (!planData) return;
+  if (!planDays.length) return;
   const btn=document.getElementById('exportBtn'), status=document.getElementById('exportStatus');
   btn.disabled=true; btn.textContent='Wird erstellt…';
   status.textContent=''; status.className='export-status';
   try {
-    const bytes = buildDocx(planData);
-    const blob  = new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-    const url   = URL.createObjectURL(blob);
-    const a     = document.createElement('a');
-    a.href=url; a.download=`${planData.datum||'Plan'}_OSCE_Rotationsplan_${planData.kurs.replace(/[^a-zA-Z0-9]/g,'_')}.docx`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    status.textContent='✓ Datei erfolgreich exportiert!'; status.className='export-status ok';
+    download(buildDocx(planDays), dlName('Rotationsplan'));
+    status.textContent = planDays.length > 1
+      ? '✓ Rotationsplan für ' + planDays.length + ' Tage exportiert!'
+      : '✓ Datei erfolgreich exportiert!';
+    status.className='export-status ok';
   } catch(e) {
     console.error(e); status.textContent='⚠ Fehler: '+e.message; status.className='export-status err';
   } finally { btn.disabled=false; btn.textContent='Rotationsplan exportieren'; }
 }
 
-function buildDocx(d) {
-  const TW=14400, nameW=3000, grpW=580, stW=Math.floor((TW-nameW-grpW)/d.anzSt);
-  const colWidths=[nameW,grpW,...Array(d.anzSt).fill(stW)];
+function buildDocx(days) {
+  const anzSt = days[0].anzSt;
+  const TW=14400, nameW=3000, grpW=580, stW=Math.floor((TW-nameW-grpW)/anzSt);
+  const colWidths=[nameW,grpW,...Array(anzSt).fill(stW)];
 
   // tcMar child order: top, left, bottom, right  (OOXML schema requirement)
   function tc(w,fill,pars,opts={}) {
@@ -487,7 +1029,6 @@ function buildDocx(d) {
   }
 
   const gridCols=colWidths.map(w=>`<w:gridCol w:w="${w}"/>`).join('');
-  const totalStudents=d.schedule.reduce((n,g)=>n+g.rows.length,0);
 
   // Dezente Farbpalette (analog zu "Klare Aufträge")
   // HDR  = Kopfzeile dunkel  | HDR_TXT = Text weiß
@@ -509,8 +1050,13 @@ function buildDocx(d) {
     GRP_NUM: '2C4A6E',
     PAU:     null,      // kein Hintergrund
     PAU_TXT: '6B7280',  // grau, sehr dezent
+    IDLE:    'FAFBFC',  // fast weiß – Leerplatz tritt zurück
+    IDLE_TXT:'94A3B8',
+    IDLE_DIM:'CBD5E1',
   };
 
+  // Tabellen genau eines Prüfungstages – Aufbau unverändert
+  function dayTables(d) {
   let tables='';
   // Jede Gruppe bekommt eine eigene Tabelle
   d.schedule.forEach((g, gi) => {
@@ -528,7 +1074,7 @@ function buildDocx(d) {
 
     // Gruppenheader-Zeile (inkl. Hinweis auf unbelegte Stationen wie in der Vorschau)
     const idleCount=d.anzSt-g.rows.length;
-    const idleNote=idleCount>0?`   \u00b7   ${idleCount} Station(en) je Zeitfenster unbelegt`:'';
+    const idleNote=(idleCount>0 && !d.showIdle)?`   \u00b7   ${idleCount} Station(en) je Zeitfenster unbelegt`:'';
     const lbl=`Gruppe ${g.num}   \u00b7   ${ft(g.gStart)} \u2013 ${ft(g.gEnd)}${idleNote}`;
     rows+=`<w:tr>${tc(TW,C.GRP,par(lbl,{bold:true,color:C.GRP_TXT,size:18}),{span:2+d.anzSt})}</w:tr>`;
 
@@ -541,6 +1087,17 @@ function buildDocx(d) {
       row.stations.forEach(s=>{rows+=tc(stW,bgS,par(String(s),{bold:true,color:C.ST_TXT,size:18,center:true}));});
       rows+='</w:tr>';
     });
+
+    // Leerplätze: je unbesetzter Platz eine eigene Zeile
+    if (d.showIdle) {
+      freePaths(g,d.anzSt).forEach(path=>{
+        rows+='<w:tr><w:trPr><w:cantSplit/></w:trPr>';
+        rows+=tc(nameW,C.IDLE,par('Platz frei',{italic:true,color:C.IDLE_TXT,size:18}));
+        rows+=tc(grpW,C.IDLE,par(String(g.num),{color:C.IDLE_DIM,size:18,center:true}));
+        path.forEach(s=>{rows+=tc(stW,C.IDLE,par(String(s),{color:C.IDLE_TXT,size:18,center:true}));});
+        rows+='</w:tr>';
+      });
+    }
 
 
 
@@ -576,31 +1133,47 @@ function buildDocx(d) {
       tables += pauseRow + tbl;
     }
   });
+  return tables;
+  }
+
+  // Überschrift + Metazeile + Tabellen je Tag, dazwischen ein Seitenumbruch
+  function dayBody(d, di) {
+    const mehrtags = days.length > 1;
+    const titel = 'OSCE-Rotationsplan \u2013 Kurs ' + d.kurs +
+                  (mehrtags ? '  \u00b7  Tag ' + d.tag + ' von ' + days.length : '');
+    const startTime = ft(d.schedule[0].gStart);
+    const lastG = d.schedule[d.schedule.length-1];
+    const endTime = ft(lastG.gEnd);
+    const totalMin = lastG.gEnd - d.schedule[0].gStart;
+    const totalH = Math.floor(totalMin/60), totalM = totalMin%60;
+    const dauer = totalH>0 ? `${totalH} Std. ${totalM} Min.` : `${totalM} Min.`;
+    const dot = ` \u00b7 `;
+    const meta = escX(fmtDate(d.datum)) + dot + d.anzSt + ` Stationen` + dot + d.minPro +
+                 ` Min./Station` + dot + d.schedule.length + ` Gruppe(n)` + dot +
+                 startTime + ` \u2013 ` + endTime + dot + `Gesamtdauer: ` + dauer;
+    // Seitenumbruch als Absatzeigenschaft der Überschrift – ein eigener
+    // Umbruch-Absatz würde am Seitenende eine leere Seite erzeugen.
+    const brk = di > 0 ? `<w:pageBreakBefore/>` : '';
+    return `<w:p><w:pPr>${brk}<w:spacing w:before="0" w:after="120"/></w:pPr>`+
+      `<w:r><w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/><w:color w:val="2C4A6E"/><w:rFonts w:ascii="Arial Narrow" w:hAnsi="Arial Narrow"/></w:rPr>`+
+      `<w:t>${escX(titel)}</w:t></w:r></w:p>`+
+      `<w:p><w:pPr><w:spacing w:before="0" w:after="120"/></w:pPr>`+
+      `<w:r><w:rPr><w:color w:val="6b7280"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr>`+
+      `<w:t>${meta}</w:t></w:r></w:p>`+
+      dayTables(d);
+  }
+
+  const alleTage = days.map(dayBody).join('');
 
   const docXml=
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
-    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>`+
-    `<w:p><w:pPr><w:spacing w:before="0" w:after="120"/></w:pPr>`+
-    `<w:r><w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/><w:color w:val="2C4A6E"/><w:rFonts w:ascii="Arial Narrow" w:hAnsi="Arial Narrow"/></w:rPr>`+
-    `<w:t>OSCE-Rotationsplan \u2013 Kurs ${escX(d.kurs)}</w:t></w:r></w:p>`+
-    (()=>{
-      const startTime = ft(d.schedule[0].gStart);
-      const lastG = d.schedule[d.schedule.length-1];
-      const endTime = ft(lastG.gEnd);
-      const totalMin = lastG.gEnd - d.schedule[0].gStart;
-      const totalH = Math.floor(totalMin/60);
-      const totalM = totalMin%60;
-      const dauer = totalH>0?`${totalH} Std. ${totalM} Min.`:`${totalM} Min.`;
-      const dot = ` \u00b7 `;
-      const meta = escX(fmtDate(d.datum)) + dot + d.anzSt + ` Stationen` + dot + d.minPro + ` Min./Station` + dot + d.schedule.length + ` Gruppe(n)` + dot + startTime + ` \u2013 ` + endTime + dot + `Gesamtdauer: ` + dauer;
-      return `<w:p><w:pPr><w:spacing w:before="0" w:after="120"/></w:pPr>`+
-        `<w:r><w:rPr><w:color w:val="6b7280"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr>`+
-        `<w:t>${meta}</w:t></w:r></w:p>`;
-    })()+
-    tables+
-    `<w:p/>`+
-    `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>`+
-    `<w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="0" w:footer="0" w:gutter="0"/>`+
+    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"`+
+    ` xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>`+
+    alleTage+
+    ENDABSATZ+
+    `<w:sectPr><w:footerReference w:type="default" r:id="rId2"/>`+
+    `<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>`+
+    `<w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="0" w:footer="360" w:gutter="0"/>`+
     `</w:sectPr></w:body></w:document>`;
 
   const stylesXml=
@@ -623,6 +1196,7 @@ function buildDocx(d) {
       `<Default Extension="xml" ContentType="application/xml"/>`+
       `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>`+
       `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>`+
+      `<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>`+
       `</Types>`,
     '_rels/.rels':
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
@@ -631,29 +1205,27 @@ function buildDocx(d) {
       `</Relationships>`,
     'word/document.xml': docXml,
     'word/styles.xml':   stylesXml,
+    'word/footer1.xml':  buildFooterXml(),
     'word/_rels/document.xml.rels':
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
       `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
       `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`+
+      `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>`+
       `</Relationships>`,
   });
 }
 
 // ZIP builder – getestet & validiert
 function exportSchilder() {
-  if (!planData) return;
+  if (!planDays.length) return;
   const btn = document.getElementById('exportSchilderBtn');
   const status = document.getElementById('exportStatus');
   btn.disabled = true;
   status.textContent = ''; status.className = 'export-status';
   try {
-    const bytes = buildSchilderDocx(planData);
-    const blob  = new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-    const url   = URL.createObjectURL(blob);
-    const a     = document.createElement('a');
-    a.href = url;
-    a.download = `${planData.datum||'Plan'}_OSCE_Stationsschilder_${planData.kurs.replace(/[^a-zA-Z0-9]/g,'_')}.docx`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    // Die Schilder tragen nur Stationsnummern und Hinweistexte – sie sind an
+    // allen Prüfungstagen identisch und werden deshalb nur einmal erzeugt.
+    download(buildSchilderDocx(planDays[0]), dlName('Stationsschilder', false));
     status.textContent = '✓ Stationsschilder exportiert!'; status.className = 'export-status ok';
   } catch(e) {
     console.error(e); status.textContent = 'Fehler: ' + e.message; status.className = 'export-status err';
@@ -747,20 +1319,23 @@ function buildSchilderDocx(d) {
 }
 
 function exportPruefer() {
-  if (!planData) return;
+  if (!planDays.length) return;
   const btn = document.getElementById('exportPrueferBtn');
   const status = document.getElementById('exportStatus');
   btn.disabled = true;
   status.textContent = ''; status.className = 'export-status';
   try {
-    const bytes = buildPrueferDocx(planData);
+    const bytes = buildPrueferDocx(planDays);
     const blob  = new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
     const url   = URL.createObjectURL(blob);
     const a     = document.createElement('a');
     a.href = url;
-    a.download = `${planData.datum||'Plan'}_OSCE_Prueferlisten_${planData.kurs.replace(/[^a-zA-Z0-9]/g,'_')}.docx`;
+    a.download = dlName('Prueferlisten');
     document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    status.textContent = '✓ Prüfer-Listen exportiert!'; status.className = 'export-status ok';
+    status.textContent = planDays.length > 1
+      ? '✓ Prüfer-Listen für ' + planDays.length + ' Tage exportiert!'
+      : '✓ Prüfer-Listen exportiert!';
+    status.className = 'export-status ok';
   } catch(e) {
     console.error(e); status.textContent = 'Fehler: ' + e.message; status.className = 'export-status err';
   } finally {
@@ -768,27 +1343,32 @@ function exportPruefer() {
   }
 }
 
-function buildPrueferDocx(d) {
-  const {anzSt, minPro, kurs, datum, schedule} = d;
+function buildPrueferDocx(days) {
+  const anzSt = days[0].anzSt;
+  const minPro = days[0].minPro;
+  const kurs = days[0].kurs;
 
-  // Pro Station: alle Schüler chronologisch sammeln.
+  // Pro Station: alle Schüler eines Tages chronologisch sammeln.
   // Quelle ist die gespeicherte Rotation (row.stations) – damit bleiben die
   // Prüfer-Listen auch bei geänderter Rotationslogik immer konsistent zum Plan.
-  const stationsClean = Array.from({length: anzSt}, () => []);
-  schedule.forEach(g => {
-    g.rows.forEach((row, ri) => {
-      const name = typeof row === 'object' ? row.name : row;
-      for (let si = 0; si < anzSt; si++) {
-        const stIdx = (typeof row === 'object' && Array.isArray(row.stations))
-          ? row.stations[si] - 1
-          : (ri + si) % anzSt;
-        const slot = g.slots[si];
-        stationsClean[stIdx].push({name, gruppe: g.num, start: slot.start, end: slot.end});
-      }
+  function stationsOf(d) {
+    const stationsClean = Array.from({length: d.anzSt}, () => []);
+    d.schedule.forEach(g => {
+      g.rows.forEach((row, ri) => {
+        const name = typeof row === 'object' ? row.name : row;
+        for (let si = 0; si < d.anzSt; si++) {
+          const stIdx = (typeof row === 'object' && Array.isArray(row.stations))
+            ? row.stations[si] - 1
+            : (ri + si) % d.anzSt;
+          const slot = g.slots[si];
+          stationsClean[stIdx].push({name, gruppe: g.num, start: slot.start, end: slot.end});
+        }
+      });
     });
-  });
-  // Chronologisch sortieren
-  stationsClean.forEach(arr => arr.sort((a, b) => a.start - b.start || a.gruppe - b.gruppe));
+    // Chronologisch sortieren
+    stationsClean.forEach(arr => arr.sort((a, b) => a.start - b.start || a.gruppe - b.gruppe));
+    return stationsClean;
+  }
 
   // Hilfsfunktionen (escX, ft, fmtDate) kommen aus dem globalen Scope
 
@@ -843,7 +1423,7 @@ function buildPrueferDocx(d) {
   function dataCell(w, text, fill, opts={}) {
     return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>`+
       `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>${tcMar()}<w:vAlign w:val="center"/></w:tcPr>`+
-      par(text, {color:NAME_TXT, size:19, before:0, after:0, ...opts})+`</w:tc>`;
+      par(escX(text), {color:NAME_TXT, size:19, before:0, after:0, ...opts})+`</w:tc>`;
   }
 
   function idleRow(timeFrom, timeTo) {
@@ -879,10 +1459,16 @@ function buildPrueferDocx(d) {
 
   let pages = '';
   const dot = ' \u00b7 ';
+  const mehrtags = days.length > 1;
+
+  // Je Pruefungstag ein Block, darin je Station eine Seite
+  days.forEach((d, di) => {
+  const stationsClean = stationsOf(d);
   const totalSt = d.schedule.length;
   const startTime = ft(d.schedule[0].gStart);
   const endTime = ft(d.schedule[d.schedule.length-1].gEnd);
-  const metaLine = fmtDate(datum) + dot + kurs + dot + anzSt + ' Stationen' + dot + minPro + ' Min./Station' + dot + totalSt + ' Gruppe(n)' + dot + startTime + ' \u2013 ' + endTime;
+  const tagTeil = mehrtags ? 'Tag ' + d.tag + ' von ' + days.length + dot : '';
+  const metaLine = tagTeil + fmtDate(d.datum) + dot + kurs + dot + d.anzSt + ' Stationen' + dot + d.minPro + ' Min./Station' + dot + totalSt + ' Gruppe(n)' + dot + startTime + ' \u2013 ' + endTime;
 
   stationsClean.forEach((entries, si) => {
     const hdrRow = `<w:tr><w:trPr><w:trHeight w:val="400"/><w:tblHeader/></w:trPr>`+
@@ -932,8 +1518,9 @@ function buildPrueferDocx(d) {
       hdrRow + rowsHtml +
       `</w:tbl>`;
 
-    const isLast = si === anzSt - 1;
-    const stationTitle = parAN(`Station ${si+1}`, {bold:true, color:HDR, size:36, before:0, after:60});
+    const isLast = (di === days.length - 1) && (si === d.anzSt - 1);
+    const stName = (d.stationNames && d.stationNames[si]) ? ': ' + d.stationNames[si] : '';
+    const stationTitle = parAN('Station ' + (si+1) + stName + (mehrtags ? '   ·   Tag ' + d.tag : ''), {bold:true, color:HDR, size:36, before:0, after:60});
     const metaPar = par(escX(metaLine), {color:SUB_TXT, size:16, before:0, after:200});
 
     const prueferLine = par('Pr\u00fcfer/in: ____________________________________', {color:SUB_TXT, size:20, before:0, after:200});
@@ -942,24 +1529,15 @@ function buildPrueferDocx(d) {
       pages += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
     }
   });
+  });
 
-  // Fußzeile: Druckdatum + Seitenzahl
-  const druck = new Date();
-  const druckStr = druck.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})
-    + ', ' + String(druck.getHours()).padStart(2,'0') + ':' + String(druck.getMinutes()).padStart(2,'0') + ' Uhr';
-  const ftrRPr = `<w:rPr><w:color w:val="9AA3AF"/><w:sz w:val="14"/><w:szCs w:val="14"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr>`;
-  const footerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
-    `<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">`+
-    `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="right"/></w:pPr>`+
-    `<w:r>${ftrRPr}<w:t xml:space="preserve">Druck: ${escX(druckStr)}   ·   Seite </w:t></w:r>`+
-    `<w:fldSimple w:instr=" PAGE "><w:r>${ftrRPr}<w:t>1</w:t></w:r></w:fldSimple>`+
-    `</w:p></w:ftr>`;
+  const footerXml = buildFooterXml();
 
   const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
     `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"`+
     ` xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>`+
     pages+
-    `<w:p/>`+
+    ENDABSATZ+
     `<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/>`+
     `<w:pgMar w:top="720" w:right="1134" w:bottom="720" w:left="1134" w:header="0" w:footer="360" w:gutter="0"/>`+
     `</w:sectPr></w:body></w:document>`;
@@ -997,6 +1575,37 @@ function buildPrueferDocx(d) {
       `</Relationships>`)],
   ]);
 }
+
+/* Fußzeile: Druckdatum rechts, dahinter die Seitenzahl. Das Feld wird bewusst
+   aus einzelnen Runs aufgebaut statt als w:fldSimple – beim Neuberechnen
+   verwirft Word sonst die Formatierung des inneren Runs und setzt die
+   Seitenzahl in der Standardschriftgröße, also größer als den übrigen Text.
+   Auch das Absatzendezeichen (rPr im pPr) bekommt dieselbe Auszeichnung. */
+function buildFooterXml() {
+  const d = new Date();
+  const stempel = d.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit', year:'numeric'}) +
+    ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' Uhr';
+  const rPr = `<w:rPr><w:color w:val="9AA3AF"/><w:sz w:val="14"/><w:szCs w:val="14"/>`+
+              `<w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr>`;
+  const feld =
+    `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r>`+
+    `<w:r>${rPr}<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>`+
+    `<w:r>${rPr}<w:fldChar w:fldCharType="separate"/></w:r>`+
+    `<w:r>${rPr}<w:t>1</w:t></w:r>`+
+    `<w:r>${rPr}<w:fldChar w:fldCharType="end"/></w:r>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
+    `<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">`+
+    `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="right"/>${rPr}</w:pPr>`+
+    `<w:r>${rPr}<w:t xml:space="preserve">Druck: ${escX(stempel)}   \u00b7   Seite </w:t></w:r>`+
+    feld +
+    `</w:p></w:ftr>`;
+}
+
+/* Ein Dokumentkörper muss auf einen Absatz enden, nicht auf eine Tabelle.
+   Dieser Absatz wird auf Minimalhöhe gesetzt – ein normal hoher Absatz würde
+   am Seitenende eine leere Schlussseite erzeugen. */
+const ENDABSATZ = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>`+
+  `<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>`;
 
 function makeZip(files) {
   const enc=s=>new TextEncoder().encode(s);
