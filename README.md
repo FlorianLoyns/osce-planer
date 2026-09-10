@@ -8,9 +8,9 @@
 
 Hier klicken zum Ausprobieren: [index.html](https://florianloyns.github.io/osce-planer/index.html)
 
-<img src="docs/screenshot-rotationsplan.png" alt="OSCE-Rotationsplan – Oberfläche" width="640">
+<img src="docs/screenshot-rotationsplan.png" alt="OSCE-Planer – Oberfläche" width="640">
 
-*Oberfläche: Einstellungen, Schülerliste und Vorschau mit editierbaren Pausenzeiten (Screenshot vom Stand vor der Mehrtages-Erweiterung)*
+*Oberfläche: Einstellungen, Teilnehmerliste und Vorschau mit editierbaren Pausenzeiten*
 
 ---
 
@@ -36,7 +36,7 @@ Hier klicken zum Ausprobieren: [index.html](https://florianloyns.github.io/osce-
 
 OSCE-Prüfungen (Objective Structured Clinical Examination) erfordern eine präzise Rotationsplanung: Wer prüft wen, wann, an welcher Station? Bei mehreren Gruppen und unterschiedlichen Gruppengrößen wird das schnell unübersichtlich – und wenn ein ganzer Jahrgang nicht an einen einzigen Tag passt, kommt die Frage dazu, wer an welchem Tag antritt.
 
-Dieses Tool übernimmt beides automatisch: die Aufteilung auf die verfügbaren Prüfungstage und die Rotationsplanung nach einem Latin-Square-Algorithmus, der sicherstellt, dass jede Schülerin und jeder Schüler jede Station genau einmal durchläuft. Die fertige Planung lässt sich in drei verschiedenen Word-Dokumenten exportieren: für die Gesamtübersicht, für die Prüfer und für die Stationsbeschilderung.
+Dieses Tool übernimmt beides automatisch: die Aufteilung auf die verfügbaren Prüfungstage und die Rotationsplanung nach einem Latin-Square-Algorithmus, der sicherstellt, dass jede/r Teilnehmer/in jede Station genau einmal durchläuft. Die fertige Planung lässt sich in drei verschiedenen Word-Dokumenten exportieren: für die Gesamtübersicht, für die Prüfer und für die Stationsbeschilderung.
 
 
 ## Was es kann
@@ -44,12 +44,12 @@ Dieses Tool übernimmt beides automatisch: die Aufteilung auf die verfügbaren P
 - **Automatische Rotationsplanung** nach Latin-Square-Algorithmus
 - **Aufteilung auf bis zu fünf Prüfungstage** aus einer einzigen Namensliste
 - **Stationsbezeichnungen** (optional) – erscheinen als Überschrift in den Prüfer-Listen
-- **Gleichmäßige Gruppenverteilung** – z. B. 18 Schüler auf 3 Gruppen à 6 statt 8 + 8 + 2
+- **Gleichmäßige Gruppenverteilung** – z. B. 18 Teilnehmer/innen auf 3 Gruppen à 6 statt 8 + 8 + 2
 - **Zufällige Reihenfolge** per Shuffle-Funktion (optional) – mischt auch über die Tage hinweg
 - **Leerplätze sichtbar machen** – unbesetzte Rotationsplätze erscheinen als eigene Zeile mit eigener Stationsfolge
 - **Editierbare Pausenzeiten** – jede Gruppenpause einzeln anpassbar, pro Tag, Folgezeiten aktualisieren sich live; das gemeinsame Pausenfeld fragt nach, bevor es einzeln gesetzte Werte überschreibt
 - **Drei Word-Exporte** mit automatischen Dateinamen (Rotationsplan, Prüfer-Listen, Stationsschilder)
-- **Schülernamen per Paste aus Excel** einfügen – mit Live-Zähler und Eingabevalidierung
+- **Namen per Paste aus Excel** einfügen – mit Live-Zähler und Eingabevalidierung
 - Vollständige **Zeitberechnung** mit Start- und Endzeit sowie Gesamtdauer je Tag
 - **Schutz vor veralteten Exporten** – siehe unten
 
@@ -62,7 +62,7 @@ Zwei Kurse an einem Tag zu prüfen ist selten machbar. Statt zwei Planungen von 
 
 1. Aus der Gruppengröße ergibt sich die minimal nötige Anzahl an Gruppen
 2. Diese Gruppen werden möglichst gleichmäßig auf die Tage verteilt – die Tage unterscheiden sich um höchstens eine Gruppe
-3. Die Namen werden gleichmäßig auf alle Gruppen verteilt (maximal ein Schüler Unterschied)
+3. Die Namen werden gleichmäßig auf alle Gruppen verteilt (maximal eine Person Unterschied)
 4. Ist Shuffle aktiv, wird **vor** der Aufteilung gemischt – die Namen verteilen sich dann auch über die Tage hinweg zufällig
 
 Warum die Gruppenzahl minimal bleibt: Die Länge des längsten Tages entspricht `ceil(Gruppen / Tage)` Zeitblöcken. Zusätzliche Gruppen zu bilden – etwa damit beide Tage exakt gleich viele bekommen – verlängert deshalb nur den kürzeren Tag, ohne den längeren zu verkürzen.
@@ -93,14 +93,14 @@ Ein Rotationsplan mit falschem Datum fällt erst auf, wenn er ausgedruckt an der
 Bei mehreren Prüfungstagen liefern Rotationsplan und Prüfer-Listen weiterhin **je eine Datei**, die alle Tage enthält – mit Seitenumbruch zwischen den Tagen. Die Stationsschilder tragen nur Nummern und Hinweistexte und sind an allen Tagen identisch; sie werden deshalb nur einmal erzeugt.
 
 ### Rotationsplan
-Jede Gruppe erhält eine eigene Tabelle mit Kopfzeile (Zeitfenster), Gruppenheader und Schülerzeilen. Zwischen den Gruppen erscheinen die Pausenzeiten kursiv und in Grau. Bei mehreren Tagen beginnt jeder Tag auf einer neuen Seite, die Überschrift nennt „Tag 1 von 2". Die Fußzeile trägt Druckdatum und Seitenzahl – wie in den Prüfer-Listen.
+Jede Gruppe erhält eine eigene Tabelle mit Kopfzeile (Zeitfenster), Gruppenheader und Teilnehmerzeilen. Zwischen den Gruppen erscheinen die Pausenzeiten kursiv und in Grau. Bei mehreren Tagen beginnt jeder Tag auf einer neuen Seite, die Überschrift nennt „Tag 1 von 2". Die Fußzeile trägt Druckdatum und Seitenzahl – wie in den Prüfer-Listen.
 
 <img src="docs/screenshot-word-rotationsplan.png" alt="Word-Export Rotationsplan" width="560">
 
 *Word-Export: Rotationsplan im Querformat mit Gruppenübersicht und Zeitfenstern (Screenshot vom Stand vor der Mehrtages-Erweiterung)*
 
 ### Prüfer-Listen
-Pro Station eine Seite. Ist für eine Station eine Bezeichnung hinterlegt, lautet die Überschrift „Station 3: Blutdruckmessung"; ohne Bezeichnung bleibt es bei „Station 3". Listet alle Prüfungszeiträume chronologisch mit Schülername, Gruppe und Uhrzeit. Leerlauf-Slots und Pausenzeiten zwischen Gruppen werden separat ausgewiesen. Bei mehreren Tagen sind die Seiten nach Tag gruppiert – erst alle Stationen von Tag 1, dann alle von Tag 2 –, sodass man Prüfenden die Seiten ihres Tages geschlossen aushändigen kann.
+Pro Station eine Seite. Ist für eine Station eine Bezeichnung hinterlegt, lautet die Überschrift „Station 3: Blutdruckmessung"; ohne Bezeichnung bleibt es bei „Station 3". Listet alle Prüfungszeiträume chronologisch mit Name, Gruppe und Uhrzeit. Leerlauf-Slots und Pausenzeiten zwischen Gruppen werden separat ausgewiesen. Bei mehreren Tagen sind die Seiten nach Tag gruppiert – erst alle Stationen von Tag 1, dann alle von Tag 2 –, sodass man Prüfenden die Seiten ihres Tages geschlossen aushändigen kann.
 
 <img src="docs/screenshot-word-prueferlisten.jpg" alt="Word-Export Prüfer-Listen" width="560">
 
@@ -112,11 +112,11 @@ Je ein Schild pro Station (mit Hinweis „Eintreten erst nach Signalton") plus Z
 
 ## Rotationslogik
 
-Die Rotation folgt einem **Latin-Square-Prinzip**: Schülerin `r` ist in Zeitfenster `s` an Station `(r + s) mod n`. Damit durchläuft jede Person jede Station genau einmal, und keine Station ist doppelt belegt.
+Die Rotation folgt einem **Latin-Square-Prinzip**: Person `r` ist in Zeitfenster `s` an Station `(r + s) mod n`. Damit durchläuft jede Person jede Station genau einmal, und keine Station ist doppelt belegt.
 
-Bei aktivierter gleichmäßiger Verteilung werden die Gruppen so aufgeteilt, dass die Differenz zwischen größter und kleinster Gruppe minimal ist (maximal 1 Schüler Unterschied).
+Bei aktivierter gleichmäßiger Verteilung werden die Gruppen so aufgeteilt, dass die Differenz zwischen größter und kleinster Gruppe minimal ist (maximal 1 Person Unterschied).
 
-Ist eine Gruppe kleiner als die Stationsanzahl, bleiben Rotationsplätze unbesetzt. Diese Leerplätze lassen sich einblenden: Jeder nicht belegte Startversatz erscheint dann als eigene Zeile mit vollständiger Stationsfolge – lesbar wie eine Schülerzeile, nur ohne Namen. So ist auf einen Blick erkennbar, welche Station wann frei ist.
+Ist eine Gruppe kleiner als die Stationsanzahl, bleiben Rotationsplätze unbesetzt. Diese Leerplätze lassen sich einblenden: Jeder nicht belegte Startversatz erscheint dann als eigene Zeile mit vollständiger Stationsfolge – lesbar wie eine Teilnehmerzeile, nur ohne Namen. So ist auf einen Blick erkennbar, welche Station wann frei ist.
 
 
 ## Beispiel-Namenslisten
@@ -135,7 +135,7 @@ Zwei Textdateien zum Ausprobieren, ein Name pro Zeile im Format `Nachname, Vorna
 
 1. [`index.html`](index.html) herunterladen oder [online testen](https://florianloyns.github.io/osce-planer/index.html)
 2. Im Browser öffnen – funktioniert lokal ohne Server
-3. Einstellungen vornehmen, Anzahl der Prüfungstage wählen, Schülernamen eintragen – Stationsbezeichnungen bei Bedarf im Aufklapper ergänzen
+3. Einstellungen vornehmen, Anzahl der Prüfungstage wählen, Namen eintragen – Stationsbezeichnungen bei Bedarf im Aufklapper ergänzen
 4. Verteilungsvorschau prüfen, dann Plan generieren
 5. Pausenzeiten bei Bedarf je Tag anpassen, dann exportieren
 

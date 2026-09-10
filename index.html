@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2c4a6e">
-<title>OSCE-Rotationsplan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232C4A6E'/%3E%3Cpath d='M7 12.5l3 3 7-7' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>OSCE-Planer</title>
 
 <meta name="description" content="Rotationspläne für OSCE-Prüfungen erstellen – automatische Rotationslogik, Aufteilung auf mehrere Prüfungstage, editierbare Pausenzeiten, drei Word-Exporte. Alles in einer HTML-Datei, offline nutzbar.">
 <link rel="canonical" href="https://florianloyns.github.io/osce-planer/">
@@ -13,7 +14,7 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://florianloyns.github.io/osce-planer/">
-<meta property="og:title" content="OSCE-Rotationsplan">
+<meta property="og:title" content="OSCE-Planer">
 <meta property="og:description" content="Automatische Rotationslogik, Aufteilung auf mehrere Prüfungstage, editierbare Pausenzeiten, drei Word-Exporte – offline nutzbar.">
 <meta property="og:image" content="https://florianloyns.github.io/osce-planer/og-image.png">
 <meta property="og:image:secure_url" content="https://florianloyns.github.io/osce-planer/og-image.png">
@@ -25,7 +26,7 @@
 
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="OSCE-Rotationsplan">
+<meta name="twitter:title" content="OSCE-Planer">
 <meta name="twitter:description" content="Automatische Rotationslogik, Aufteilung auf mehrere Prüfungstage, editierbare Pausenzeiten, drei Word-Exporte – offline nutzbar.">
 <meta name="twitter:image" content="https://florianloyns.github.io/osce-planer/og-image.png">
 <meta name="twitter:image:alt" content="OSCE-Prüfungen planen – Rotationsplaner für die Pflegeausbildung, auch über mehrere Prüfungstage">
@@ -34,21 +35,22 @@
     --accent: #2C4A6E;
     --accent-hover: #1e3a57;
     --accent-light: #e8eef5;
-    --border: #cbd5e1;
+    --border: #D1D9E0;
     --border-light: #e2e8f0;
     --bg: #ffffff;
-    --muted: #f1f5f9;
-    --text: #1e293b;
+    --page-bg: #e8ecf1;
+    --muted: #F0F4F8;
+    --text: #374151;
     --subtle: #6b7280;
     --success: #2C4A6E;
     --accent-sec: #2C4A6E;
     --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
     --shadow-md: 0 2px 8px rgba(0,0,0,.09);
-    --radius: 10px;
+    --radius: 7px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg:#0f172a; --muted:#1e293b; --text:#e2e8f0;
+      --bg:#0f172a; --page-bg:#0f172a; --muted:#1e293b; --text:#e2e8f0;
       --subtle:#94a3b8; --border:#334155; --border-light:#1e293b;
       --accent-light:#1e3a57; --accent-sec:#93b4d8;
       --shadow-sm:0 1px 3px rgba(0,0,0,.3);
@@ -56,66 +58,87 @@
     }
   }
   html.dark {
-    --bg:#0f172a; --muted:#1e293b; --text:#e2e8f0;
+    --bg:#0f172a; --page-bg:#0f172a; --muted:#1e293b; --text:#e2e8f0;
     --subtle:#94a3b8; --border:#334155; --border-light:#1e293b;
     --accent-light:#1e3a57; --accent-sec:#93b4d8;
     --shadow-sm:0 1px 3px rgba(0,0,0,.3);
     --shadow-md:0 2px 8px rgba(0,0,0,.4);
   }
   html.light {
-    --bg:#ffffff; --muted:#f1f5f9; --text:#1e293b;
-    --subtle:#6b7280; --border:#cbd5e1; --border-light:#e2e8f0;
+    --bg:#ffffff; --page-bg:#e8ecf1; --muted:#F0F4F8; --text:#374151;
+    --subtle:#6b7280; --border:#D1D9E0; --border-light:#e2e8f0;
     --accent-light:#e8eef5; --accent-sec:#2C4A6E;
     --shadow-sm:0 1px 3px rgba(0,0,0,.06);
     --shadow-md:0 2px 8px rgba(0,0,0,.09);
   }
   .icon-btn {
-    width:38px; height:38px; border-radius:10px;
+    width:38px; height:38px; border-radius:7px;
     background:var(--muted); border:1px solid var(--border-light);
     display:grid; place-items:center; color:var(--subtle);
-    cursor:pointer; flex-shrink:0; transition:opacity .15s;
+    cursor:pointer; flex-shrink:0;
   }
-  .icon-btn:hover { opacity:.75; }
+  .icon-btn:hover { background:var(--accent-light); color:var(--accent-sec); border-color:var(--accent); }
+  .reset-btn {
+    padding:8px 16px; border-radius:7px; font-family:inherit; font-size:14px; font-weight:700;
+    cursor:pointer; border:2px solid var(--accent-sec); background:var(--bg); color:var(--accent-sec); flex-shrink:0;
+  }
+  .reset-btn:hover { background:var(--accent-light); }
+  @media (max-width: 560px) { .reset-btn { display:none; } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.55;
+    background: var(--page-bg); color: var(--text); font-size: 15px; line-height: 1.55;
     accent-color: var(--accent);
   }
 
-  .top-bar { background: var(--bg); border-bottom: 1px solid var(--border-light); box-shadow: var(--shadow-sm); padding: 11px 0; position: sticky; top: 0; z-index: 100; }
+  .top-bar { background: var(--bg); border-bottom: 1px solid var(--border-light); box-shadow: var(--shadow-sm); padding: 14px 0; position: sticky; top: 0; z-index: 100; }
   .top-bar-inner { max-width: 980px; margin: 0 auto; padding: 0 18px; display:flex; align-items:center; justify-content:space-between; gap: 12px; }
-  .top-bar h1 { font-size: 20px; font-weight: 800; letter-spacing: -.3px; line-height: 1.2; }
-  .top-bar .sub { font-size: 11px; font-weight: 500; color: var(--subtle); margin-top: 2px; letter-spacing: .3px; text-transform: uppercase; }
-  .brand { display:flex; align-items:center; gap:11px; min-width:0; }
-  .brand-mark { width:38px; height:38px; border-radius:10px; background:var(--accent); color:#fff; display:grid; place-items:center; flex-shrink:0; }
-  .top-bar-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
-  .status-chip {
-    display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600;
-    color:var(--subtle); background:var(--muted); border:1px solid var(--border-light);
-    border-radius:999px; padding:6px 12px; white-space:nowrap; transition:color .15s;
+  .top-bar h1 { font-size: 21px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; }
+  .top-bar .sub { font-size: 11px; font-weight: 500; color: var(--subtle); margin-top: 3px; letter-spacing: .4px; text-transform: uppercase; }
+  .brand { display:flex; align-items:center; gap:13px; min-width:0; }
+  .brand-mark {
+    width:40px; height:40px; border-radius:7px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    color:#fff; display:grid; place-items:center; flex-shrink:0;
+    box-shadow: 0 2px 6px rgba(44,74,110,.3);
   }
-  .status-chip .dot { width:7px; height:7px; border-radius:50%; background:#94a3b8; flex-shrink:0; }
-  .status-chip.live { color:var(--accent-sec); border-color:var(--accent); }
-  .status-chip.live .dot { background:#16a34a; }
-  @media (max-width: 720px) { .status-chip { display:none; } .top-bar .sub { display:none; } }
+  .top-bar-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  /* Pille erscheint nur, wenn der Plan veraltet ist (echte Aktion nötig) –
+     dann als Button wie „Drucken" im Grundriss, sonst bleibt sie versteckt. */
+  .status-chip {
+    display:none; align-items:center; height:38px;
+    border:1px solid #B45309; border-radius:7px;
+    color:#fff; background:#B45309; padding:0 16px; font-size:14px; font-weight:700;
+    white-space:nowrap; cursor:pointer;
+  }
+  .status-chip:hover { background:#92400E; border-color:#92400E; }
+  @media (max-width: 720px) { .top-bar .sub { display:none; } }
 
   /* Mehrtages-Elemente */
   .day-dates { display:flex; flex-direction:column; gap:7px; }
   .day-date-row { display:flex; align-items:center; gap:9px; }
-  .day-date-row .lbl { font-size:11px; font-weight:700; color:var(--subtle); text-transform:uppercase; letter-spacing:.4px; width:42px; flex-shrink:0; }
+  .day-date-row .num {
+    width:22px; height:22px; flex-shrink:0; border-radius:6px; background:var(--accent-light);
+    color:var(--accent-sec); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  }
+  .day-date-row input[type="date"] { flex:1.4; min-width:0; }
+  .day-date-row input[type="time"] { flex:1; min-width:0; }
   .split-preview {
-    border:1px dashed var(--border); border-radius:8px; padding:9px 11px;
-    font-size:12px; color:var(--subtle); margin-bottom:11px; background:var(--bg); line-height:1.5;
+    font-size:12px; color:var(--subtle); margin-bottom:11px; line-height:1.5;
   }
   .split-preview .d + .d { margin-top:3px; }
   .split-preview b { color:var(--text); font-weight:700; }
-  .split-preview.warn { border-style:solid; border-color:#F59E0B; color:#B45309; background:#FFFBEB; }
+  .split-preview.warn { color:#B45309; }
+  .suggest-btn {
+    display:inline; background:none; border:none; padding:0; font:inherit; font-weight:700;
+    color:var(--accent-sec); cursor:pointer; border-bottom:1.5px solid var(--accent-light);
+  }
+  .suggest-btn:hover { border-bottom-color:var(--accent); }
   .daybar { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
   .daytab {
     border:1px solid var(--border); background:var(--bg); color:var(--subtle);
     font-family:inherit; font-size:12px; font-weight:700; padding:6px 13px;
-    border-radius:999px; cursor:pointer; transition:all .15s; white-space:nowrap;
+    border-radius:7px; cursor:pointer; transition:all .15s; white-space:nowrap;
   }
   .daytab:hover { border-color:var(--accent); color:var(--accent-sec); }
   .daytab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
@@ -125,23 +148,8 @@
   .day-meta { font-size:12px; color:var(--subtle); margin-bottom:9px; }
   .day-meta strong { color:var(--text); }
 
-  /* Veralteter Plan: Vorschau tritt zurück, Hinweis darüber */
-  .stale-bar {
-    display:none; align-items:flex-start; gap:9px; margin-bottom:12px;
-    border:1px solid #F59E0B; background:#FFFBEB; color:#92400E;
-    border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.45;
-  }
-  .stale-bar svg { flex-shrink:0; margin-top:1px; }
-  .stale-bar b { display:block; font-weight:700; }
-  .stale-bar button {
-    margin-top:7px; border:1px solid #B45309; background:#B45309; color:#fff;
-    font-family:inherit; font-size:12px; font-weight:700; padding:5px 12px;
-    border-radius:6px; cursor:pointer;
-  }
-  .stale-bar button:hover { opacity:.88; }
+  /* Veralteter Plan: Vorschau tritt zurück */
   #previewArea.stale { opacity:.42; filter:grayscale(.55); pointer-events:none; }
-  .status-chip.stale { color:#B45309; border-color:#F59E0B; }
-  .status-chip.stale .dot { background:#F59E0B; }
 
   /* Zeitleiste je Gruppe – ersetzt die frühere gemeinsame Kopfzeile */
   .pt tr.thr th {
@@ -159,12 +167,8 @@
     display:flex; align-items:center; justify-content:space-between; gap:8px;
   }
   details.stations > summary::-webkit-details-marker { display:none; }
-  details.stations > summary::after { content:'▾'; font-size:11px; opacity:.7; }
+  details.stations > summary::after { content:'▾'; font-size:11px; display:inline-block; transform:scale(1.5); }
   details.stations[open] > summary::after { content:'▴'; }
-  details.stations > summary .badge {
-    font-size:11px; font-weight:700; text-transform:none; letter-spacing:0;
-    color:var(--accent-sec); background:var(--accent-light); border-radius:999px; padding:2px 8px;
-  }
   .station-rows { padding:0 11px 11px; display:flex; flex-direction:column; gap:6px; max-height:290px; overflow-y:auto; }
   .station-row { display:flex; align-items:center; gap:8px; }
   .station-row .num {
@@ -192,17 +196,20 @@
     transition: border-color .15s, box-shadow .15s;
   }
   textarea { min-height: 110px; resize: vertical; }
+  #anzTage { max-width: 84px; }
   input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(44,74,110,0.15); }
 
   .hint-text { font-size: 12px; color: var(--subtle); margin-top: 5px; }
-  .student-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--accent-light); color: var(--accent-sec); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-top: 7px; }
+  .student-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--accent-light); color: var(--accent-sec); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 7px; margin-top: 7px; }
 
-  .btn-primary { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: none; background: var(--accent); color: #fff; width: 100%; margin-top: 4px; transition: all .15s; }
-  .btn-primary:hover { background: var(--accent-hover); box-shadow: var(--shadow-md); }
-  .btn-export { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: none; background: var(--accent); color: #fff; width: 100%; margin-top: 12px; transition: all .15s; }
-  .btn-export:hover { background: var(--accent-hover); box-shadow: var(--shadow-md); }
-  .btn-export:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
-  .btn-export-sec { display: flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid var(--accent-sec); background: var(--bg); color: var(--accent-sec); width: 100%; margin-top: 8px; transition: all .15s; }
+  .btn-primary { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 7px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: none; background: var(--accent); color: #fff; width: 100%; margin-top: 4px; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary.stale { background:#B45309; }
+  .btn-primary.stale:hover { background:#92400E; }
+  .btn-export { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border-radius: 7px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: none; background: var(--accent); color: #fff; width: 100%; margin-top: 12px; }
+  .btn-export:hover { background: var(--accent-hover); }
+  .btn-export:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-export-sec { display: flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 7px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid var(--accent-sec); background: var(--bg); color: var(--accent-sec); width: 100%; margin-top: 8px; }
   .btn-export-sec:hover { background: var(--accent-light); }
   .btn-export-sec:disabled { border-color: #94a3b8; color: #94a3b8; cursor: not-allowed; background: var(--bg); }
 
@@ -242,6 +249,7 @@
   footer a { color: inherit; text-decoration: none; transition: opacity .15s; }
   footer a:hover { opacity: .65; }
   @media print {
+    body { background: #fff; }
     .top-bar, .container > div:first-child,
     .btn-export, .btn-export-sec, .btn-primary,
     #exportStatus { display: none !important; }
@@ -250,7 +258,7 @@
     .section { box-shadow: none; border: none; padding: 0; }
     .section-head { display: none; }
     footer { display: none; }
-    .daybar, .stale-bar { display: none !important; }
+    .daybar { display: none !important; }
     .day-pane { display: block !important; }
     .day-pane + .day-pane { break-before: page; page-break-before: always; }
     .pause-edit { border: none !important; background: transparent !important; -webkit-appearance: none; appearance: none; }
@@ -266,13 +274,14 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z"/><path d="M16 5h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2"/><path d="m9 12 1.5 1.5L14 10"/><path d="M9 17h6"/></svg>
       </div>
       <div style="min-width:0">
-        <h1>OSCE-Rotationsplan</h1>
-        <div class="sub">Objective Structured Clinical Examination &middot; Pflegeausbildung</div>
+        <h1>OSCE-Planer</h1>
+        <div class="sub">Automatische Rotations- und Gruppenplanung für Prüfungstage</div>
       </div>
     </div>
     <div class="top-bar-actions">
-    <div class="status-chip" id="statusChip" role="status" aria-live="polite">
-      <span class="dot"></span><span id="statusChipText">Noch kein Plan erzeugt</span>
+    <button class="reset-btn" onclick="resetAll()">Zurücksetzen</button>
+    <div class="status-chip" id="statusChip" role="status" aria-live="polite" onclick="if(planStale) generatePlan();">
+      <span id="statusChipText">Aktualisieren</span>
     </div>
     <button class="icon-btn" id="theme-btn" aria-label="Farbschema umschalten">
       <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -287,49 +296,46 @@
     <div class="section">
       <div class="section-head"><div class="n">1</div><h2>Einstellungen</h2></div>
       <div class="section-body">
-        <div class="field"><label>Kursbezeichnung / Event</label><input type="text" id="kursname" value="Examenskurs 26A" placeholder="z. B. GP 2025/08B"></div>
+        <div class="field"><label for="kursname" title="Erscheint als Titel auf Rotationsplan, Prüfer-Listen und Stationsschildern">Kursbezeichnung / Event</label><input type="text" id="kursname" value="Examenskurs 26A" placeholder="z. B. GP 2025/08B"></div>
+        <div class="field"><label for="anzTage" title="Anzahl der Tage, auf die die Prüfung verteilt wird">Prüfungstage</label><input type="number" id="anzTage" value="1" min="1" max="5"></div>
+        <div class="field"><label id="dayDatesLabel" title="Datum und Startzeit je Prüfungstag – bei mehreren Tagen kann jeder Tag anders starten">Prüfungstermin</label><div class="day-dates" id="dayDates"></div></div>
         <div class="row2">
-          <div class="field half"><label>Prüfungstage</label><input type="number" id="anzTage" value="1" min="1" max="5"></div>
-          <div class="field half"><label>Startzeit</label><input type="time" id="startzeit" value="07:30"></div>
-        </div>
-        <div class="field"><label id="dayDatesLabel">Prüfungsdatum</label><div class="day-dates" id="dayDates"></div></div>
-        <div class="row2">
-          <div class="field half"><label>Min. pro Station</label><input type="number" id="minPro" value="15" min="5" max="60" step="5"></div>
-          <div class="field half"><label>Anz. Stationen</label><input type="number" id="anzahlSt" value="8" min="2" max="16"></div>
+          <div class="field half"><label for="minPro" title="Zeit, die eine Gruppe an einer Station bleibt, bevor rotiert wird">Min. pro Station</label><input type="number" id="minPro" value="15" min="5" max="60" step="5"></div>
+          <div class="field half"><label for="anzahlSt" title="Anzahl der Prüfungsstationen, die nacheinander durchlaufen werden">Anz. Stationen</label><input type="number" id="anzahlSt" value="8" min="2" max="16"></div>
         </div>
         <div class="row2">
-          <div class="field half"><label>Schüler/Gruppe</label><input type="number" id="proGruppe" value="8" min="1" max="8"><div class="hint-text" id="proGruppeHint">max. = Stationsanzahl</div></div>
-          <div class="field half"><label>Pause (Min.)</label><input type="number" id="pause" value="15" min="0" max="60" step="5" onchange="updateAllPauses(this.value)"></div>
+          <div class="field half"><label for="proGruppe" title="Maximale Anzahl Teilnehmer/innen pro Gruppe – nicht mehr als die Stationsanzahl">Gruppengröße</label><input type="number" id="proGruppe" value="8" min="1" max="8"><div class="hint-text" id="proGruppeHint">max. = Stationsanzahl</div></div>
+          <div class="field half"><label for="pause" title="Pause zwischen zwei Gruppen-Durchläufen, z. B. für einen Raumwechsel">Pause (Min.)</label><input type="number" id="pause" value="15" min="0" max="60" step="5" onchange="updateAllPauses(this.value)"></div>
         </div>
         <details class="stations" id="stationsBox">
-          <summary>Stationsbezeichnungen <span class="badge" id="stationBadge">optional</span></summary>
+          <summary title="Optionale Themen je Station, erscheinen dann zusätzlich auf allen drei Exporten">Stationsbezeichnungen</summary>
           <div class="station-rows" id="stationNames"></div>
         </details>
       </div>
     </div>
     <div class="section">
-      <div class="section-head"><div class="n">2</div><h2>Schüler/innen</h2></div>
+      <div class="section-head"><div class="n">2</div><h2>Teilnehmer/innen</h2></div>
       <div class="section-body">
         <div class="field">
-          <label>Namen — einer pro Zeile</label>
+          <label for="nameInput" title="Reihenfolge der Eingabe bestimmt die Gruppenbildung, sofern nicht zufällig gemischt wird">Namen — einer pro Zeile</label>
           <textarea id="nameInput" placeholder="Mustermann, Max&#10;Musterfrau, Maria&#10;Schmidt, Anna&#10;..."></textarea>
           <div class="hint-text">Gruppen werden automatisch gebildet.</div>
-          <div id="studentBadge" class="student-badge" style="display:none;"><span id="studentCount">0</span> Schüler/innen</div>
+          <div id="studentBadge" class="student-badge" style="display:none;"><span id="studentCount">0</span> Teilnehmer/innen</div>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--subtle);margin-bottom:10px;cursor:pointer;">
+        <label title="Namen werden vor der Gruppenbildung durchmischt, statt die eingegebene Reihenfolge zu behalten" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--subtle);margin-bottom:10px;cursor:pointer;">
           <input type="checkbox" id="shuffleNames" style="width:15px;height:15px;accent-color:var(--accent);flex-shrink:0;">
           Reihenfolge zufällig mischen
         </label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--subtle);margin-bottom:10px;cursor:pointer;">
+        <label title="Gruppengrößen werden möglichst gleich gehalten, statt die letzte Gruppe kleiner zu lassen" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--subtle);margin-bottom:10px;cursor:pointer;">
           <input type="checkbox" id="evenDist" style="width:15px;height:15px;accent-color:var(--accent);flex-shrink:0;" checked>
           Gruppen gleichmäßig verteilen
         </label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--subtle);margin-bottom:10px;cursor:pointer;">
+        <label title="Zeigt freie Zeitfenster als eigene Zeile, statt sie nur in der Zusammenfassung zu zählen" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--subtle);margin-bottom:10px;cursor:pointer;">
           <input type="checkbox" id="showIdle" style="width:15px;height:15px;accent-color:var(--accent);flex-shrink:0;" checked onchange="toggleIdle(this.checked)">
           Leerplätze in der Rotation anzeigen
         </label>
         <div class="split-preview" id="splitPreview" style="display:none;"></div>
-        <button class="btn-primary" onclick="generatePlan()">Plan generieren</button>
+        <button class="btn-primary" id="genBtn" onclick="generatePlan()">Plan generieren</button>
       </div>
     </div>
   </div>
@@ -339,14 +345,6 @@
       <div class="section-head"><div class="n">3</div><h2>Vorschau &amp; Export</h2></div>
       <div class="section-body">
         <div id="metaInfo" class="meta-info"></div>
-        <div class="stale-bar" id="staleBar">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-          <div>
-            <b>Einstellungen geändert</b>
-            Die Vorschau unten und die Word-Dateien geben noch den vorherigen Stand wieder. Bitte neu generieren.
-            <button type="button" onclick="generatePlan()">Plan neu generieren</button>
-          </div>
-        </div>
         <div id="dayBar" class="daybar" style="display:none;" role="tablist"></div>
         <div id="previewArea"><div class="empty-state"><p>Einstellungen ausfüllen und Plan generieren.</p></div></div>
         <button class="btn-export" id="exportBtn" disabled onclick="exportWord()">Rotationsplan exportieren</button>
@@ -368,7 +366,7 @@ let planStale = false;
 const EXPORT_BTNS = ['exportBtn', 'exportPrueferBtn', 'exportSchilderBtn'];
 const FELD_NAMEN = {
   anzTage: 'Prüfungstage', minPro: 'Min. pro Station',
-  anzahlSt: 'Anz. Stationen', proGruppe: 'Schüler/Gruppe', pause: 'Pause'
+  anzahlSt: 'Anz. Stationen', proGruppe: 'Teilnehmer/Gruppe', pause: 'Pause'
 };
 const PFLICHT_ZAHLEN = ['anzTage', 'minPro', 'anzahlSt', 'proGruppe', 'pause'];
 
@@ -388,26 +386,36 @@ function getTage() {
   return Math.max(1, Math.min(MAX_TAGE, v));
 }
 function getDayDates() {
-  return [...document.querySelectorAll('#dayDates input')].map(i => i.value);
+  return [...document.querySelectorAll('#dayDates input[type="date"]')].map(i => i.value);
+}
+function getDayTimes() {
+  return [...document.querySelectorAll('#dayDates input[type="time"]')].map(i => i.value);
 }
 
-/* Datumsfelder aufbauen – vorhandene Eingaben bleiben erhalten */
+/* Datums-/Zeitfelder aufbauen – vorhandene Eingaben bleiben erhalten.
+   Neue Tage übernehmen als Vorgabe die Uhrzeit des jeweils vorherigen Tages,
+   damit z.B. ein späterer Start an Tag 2 nicht bei jedem Rendern verloren geht. */
 function renderDayDates() {
   const n = getTage();
   const wrap = document.getElementById('dayDates');
-  const alt = getDayDates();
-  let prev = alt[0] || isoToday();
+  const altDates = getDayDates();
+  const altTimes = getDayTimes();
+  let prevDate = altDates[0] || isoToday();
+  let prevZeit = altTimes[0] || '07:30';
   let html = '';
   for (let i = 0; i < n; i++) {
-    const val = i === 0 ? prev : (alt[i] || (prev = isoNextWorkday(prev)));
-    if (i > 0) prev = val;
-    const lbl = n > 1 ? '<span class="lbl">Tag ' + (i+1) + '</span>' : '';
+    const val = i === 0 ? prevDate : (altDates[i] || (prevDate = isoNextWorkday(prevDate)));
+    if (i > 0) prevDate = val;
+    const zeit = altTimes[i] || prevZeit;
+    prevZeit = zeit;
+    const lbl = n > 1 ? '<span class="num">' + (i+1) + '</span>' : '';
     html += '<div class="day-date-row">' + lbl +
       '<input type="date" id="datum' + i + '" value="' + val + '" onchange="onDayDateChange(' + i + ')">' +
+      '<input type="time" id="zeit' + i + '" value="' + zeit + '" onchange="updateSplitPreview(); markStale();">' +
       '</div>';
   }
   wrap.innerHTML = html;
-  document.getElementById('dayDatesLabel').textContent = n > 1 ? 'Datum je Tag' : 'Prüfungsdatum';
+  document.getElementById('dayDatesLabel').textContent = n > 1 ? 'Termine je Tag' : 'Prüfungstermin';
   updateSplitPreview();
   markStale();
 }
@@ -437,12 +445,7 @@ function renderStationNames() {
     '<div class="station-row"><span class="num">' + (i + 1) + '</span>' +
     '<input type="text" id="stName' + i + '" value="' + escX(alt[i] || '') + '" ' +
     'placeholder="z. B. Blutdruckmessung" aria-label="Bezeichnung für Station ' + (i + 1) + '" ' +
-    'oninput="updateStationBadge(); markStale();"></div>').join('');
-  updateStationBadge();
-}
-function updateStationBadge() {
-  const n = getStationNames().filter(Boolean).length;
-  document.getElementById('stationBadge').textContent = n ? n + ' benannt' : 'optional';
+    'oninput="markStale();"></div>').join('');
 }
 
 /* ---------- Veralteter Plan ---------- */
@@ -450,7 +453,6 @@ function markStale() {
   if (!planDays.length || planStale) return;
   planStale = true;
   EXPORT_BTNS.forEach(id => document.getElementById(id).disabled = true);
-  document.getElementById('staleBar').style.display = 'flex';
   document.getElementById('previewArea').classList.add('stale');
   document.getElementById('exportStatus').textContent = '';
   updateStatusChip();
@@ -461,7 +463,6 @@ function markStale() {
 function clearStale() {
   planStale = false;
   EXPORT_BTNS.forEach(id => document.getElementById(id).disabled = false);
-  document.getElementById('staleBar').style.display = 'none';
   document.getElementById('previewArea').classList.remove('stale');
   updateStatusChip();
   updateSplitPreview();
@@ -485,12 +486,12 @@ document.getElementById('nameInput').addEventListener('input', () => {
   updateSplitPreview();
 });
 ['anzTage'].forEach(id => document.getElementById(id).addEventListener('input', renderDayDates));
-['startzeit','minPro','proGruppe','pause'].forEach(id =>
+['minPro','proGruppe','pause'].forEach(id =>
   document.getElementById(id).addEventListener('input', updateSplitPreview));
 ['evenDist','shuffleNames'].forEach(id =>
   document.getElementById(id).addEventListener('change', updateSplitPreview));
 // Jede planrelevante Änderung entwertet einen bereits erzeugten Plan
-['kursname','anzTage','startzeit','minPro','anzahlSt','proGruppe','nameInput'].forEach(id =>
+['kursname','anzTage','minPro','anzahlSt','proGruppe','nameInput'].forEach(id =>
   document.getElementById(id).addEventListener('input', markStale));
 ['evenDist','shuffleNames'].forEach(id =>
   document.getElementById(id).addEventListener('change', markStale));
@@ -612,14 +613,14 @@ function updateSplitPreview() {
   const anzSt = parseInt(document.getElementById('anzahlSt').value) || 8;
   const minPro = parseInt(document.getElementById('minPro').value) || 15;
   const pause = parseInt(document.getElementById('pause').value) || 0;
-  const startM = toMin(document.getElementById('startzeit').value || '07:30');
   const evenDist = document.getElementById('evenDist').checked;
 
   if (!n || perGrp < 1 || anzSt < 2) { box.style.display = 'none'; return; }
 
   const sp = computeSplit(n, tage, perGrp, evenDist);
   const dates = getDayDates();
-  let gi = 0, html = '', warn = false;
+  const times = getDayTimes();
+  let gi = 0, warnHtml = '', infoHtml = '', warn = false;
 
   // Liegt ein aktueller Plan vor, der zur Aufteilung passt, dessen echte Zeiten
   // zeigen – sonst widerspricht die Vorschau individuell angepassten Pausen.
@@ -633,18 +634,19 @@ function updateSplitPreview() {
       return [d.schedule[0].gStart, d.schedule[d.schedule.length - 1].gEnd];
     }
     const cnt = sp.groupsPerDay[di];
+    const startM = toMin(times[di] || times[0] || '07:30');
     return [startM, startM + cnt * anzSt * minPro + Math.max(0, cnt - 1) * pause];
   };
 
   if (perGrp > anzSt) {
     box.className = 'split-preview warn';
-    box.innerHTML = 'Schüler pro Gruppe (' + perGrp + ') überschreitet die Stationsanzahl (' + anzSt + ').';
+    box.innerHTML = 'Teilnehmer pro Gruppe (' + perGrp + ') überschreitet die Stationsanzahl (' + anzSt + ').';
     box.style.display = 'block';
     return;
   }
   if (sp.gekuerzt) {
     warn = true;
-    html += '<div class="d">Bei ' + n + ' Namen und max. ' + perGrp + ' pro Gruppe entstehen nur ' +
+    warnHtml += '<div class="d">Bei ' + n + ' Namen und max. ' + perGrp + ' pro Gruppe entstehen nur ' +
             sp.G + ' Gruppe(n) – geplant wird daher auf <b>' + sp.tageEff + ' Tag(e)</b> statt ' + tage + '.</div>';
   }
 
@@ -655,17 +657,24 @@ function updateSplitPreview() {
     const [von, bis] = zeiten(di);
     const label = sp.groupsPerDay.length > 1 ? 'Tag ' + (di + 1) : 'Prüfungstag';
     const dat = dates[di] ? ' (' + fmtDate(dates[di]) + ')' : '';
-    html += '<div class="d"><b>' + label + dat + ':</b> ' + cnt + ' Gruppe(n) · ' + kopf +
-            ' Schüler · ' + ft(von) + '–' + ft(bis) + ' · ' + fmtDauer(bis - von) + '</div>';
+    infoHtml += '<div class="d"><b>' + label + dat + ':</b> ' + cnt + ' Gruppe(n) · ' + kopf +
+            ' Teilnehmer · ' + ft(von) + '–' + ft(bis) + ' · ' + fmtDauer(bis - von) + '</div>';
   });
 
   const leer = sp.groupSizes.reduce((a, sz) => a + (anzSt - sz), 0);
-  if (leer > 0) html += '<div class="d">Gruppengrößen: ' + sp.groupSizes.join(' · ') + ' — ' + leer + ' Leerplatz/Leerplätze insgesamt.</div>';
+  if (leer > 0) {
+    infoHtml += '<div class="d">Gruppengrößen: ' + sp.groupSizes.join(' · ') + ' — ' + leer + ' Leerplatz/Leerplätze insgesamt.';
+    const maxGroup = Math.max(...sp.groupSizes);
+    if (maxGroup < anzSt) {
+      infoHtml += ' <button type="button" class="suggest-btn" onclick="applyStationSuggestion(' + maxGroup + ')">Auf ' + maxGroup + ' Stationen reduzieren</button>';
+    }
+    infoHtml += '</div>';
+  }
 
   const dups = findDuplicates(getNames());
   if (dups.length) {
     warn = true;
-    html += '<div class="d"><b>' + dups.length + ' doppelte(r) Name(n):</b> ' +
+    warnHtml += '<div class="d"><b>' + dups.length + ' doppelte(r) Name(n):</b> ' +
             dups.slice(0, 4).map(esc).join('; ') + (dups.length > 4 ? ' …' : '') + '</div>';
   }
   const zuLang = [];
@@ -674,8 +683,12 @@ function updateSplitPreview() {
     if (ende >= 24 * 60) zuLang.push('Tag ' + (di + 1) + ' endet nach Mitternacht');
     else if (ende - von > 10 * 60) zuLang.push('Tag ' + (di + 1) + ' dauert über 10 Stunden');
   });
-  if (zuLang.length) { warn = true; html += '<div class="d"><b>' + zuLang.join(' · ') + '.</b></div>'; }
+  if (zuLang.length) { warn = true; warnHtml += '<div class="d"><b>' + zuLang.join(' · ') + '.</b></div>'; }
 
+  // Deckt sich ein aktueller (nicht veralteter) Plan mit der Aufteilung und liegt
+  // keine Warnung vor, steht rechts im Plan bereits alles – Box ausblenden.
+  const html = warnHtml + (ausPlan && !warn ? '' : infoHtml);
+  if (!html) { box.style.display = 'none'; return; }
   box.className = 'split-preview' + (warn ? ' warn' : '');
   box.innerHTML = html;
   box.style.display = 'block';
@@ -742,6 +755,55 @@ function toggleIdle(checked) {
   window.scrollTo(0, y);
 }
 
+function applyStationSuggestion(n) {
+  const el = document.getElementById('anzahlSt');
+  el.value = n;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function resetAll() {
+  if (!confirm('Alle Eingaben verwerfen und von vorne beginnen?')) return;
+
+  // Kein location.reload(): Chrome/Firefox stellen eingetippte Formularwerte
+  // (v.a. Textareas) nach einem reinen Reload automatisch wieder her – daher
+  // werden alle Felder hier explizit auf ihren Ausgangswert zurückgesetzt.
+  document.getElementById('kursname').value = 'Examenskurs 26A';
+  document.getElementById('anzTage').value = '1';
+  document.getElementById('minPro').value = '15';
+  document.getElementById('anzahlSt').value = '8';
+  document.getElementById('proGruppe').value = '8';
+  document.getElementById('pause').value = '15';
+  document.getElementById('nameInput').value = '';
+  document.getElementById('shuffleNames').checked = false;
+  document.getElementById('evenDist').checked = true;
+  document.getElementById('showIdle').checked = true;
+
+  document.getElementById('dayDates').innerHTML = '';
+  document.getElementById('stationNames').innerHTML = '';
+  document.getElementById('stationsBox').open = false;
+
+  planDays = [];
+  planStale = false;
+  activeDay = 0;
+
+  document.getElementById('studentBadge').style.display = 'none';
+  document.getElementById('studentCount').textContent = '0';
+  document.getElementById('exportStatus').textContent = '';
+  document.getElementById('metaInfo').innerHTML = '';
+  document.getElementById('dayBar').innerHTML = '';
+  document.getElementById('dayBar').style.display = 'none';
+  document.getElementById('previewArea').innerHTML =
+    '<div class="empty-state"><p>Einstellungen ausfüllen und Plan generieren.</p></div>';
+  EXPORT_BTNS.forEach(id => document.getElementById(id).disabled = true);
+
+  syncProGruppeMax();
+  renderDayDates();
+  renderStationNames();
+  updateSplitPreview();
+  updateStatusChip();
+  window.scrollTo(0, 0);
+}
+
 function generatePlan() {
   const rawNames = getNames();
   if (!rawNames.length) { alert('Bitte mindestens einen Namen eingeben.'); return; }
@@ -756,23 +818,23 @@ function generatePlan() {
     document.getElementById(fehlt[0]).focus();
     return;
   }
-  const startRaw = document.getElementById('startzeit').value;
-  if (!startRaw) {
-    alert('Bitte eine Startzeit angeben.');
-    document.getElementById('startzeit').focus();
-    return;
-  }
-
   const kurs   = stripCtrl(document.getElementById('kursname').value).trim() || 'Kurs';
   const tage   = getTage();
   const dates  = getDayDates();
+  const times  = getDayTimes();
   const ohneDatum = dates.findIndex(d => !d);
   if (ohneDatum !== -1) {
     alert('Für Tag ' + (ohneDatum + 1) + ' fehlt das Datum.');
     document.getElementById('datum' + ohneDatum).focus();
     return;
   }
-  const startM = toMin(startRaw);
+  const ohneZeit = times.findIndex(t => !t);
+  if (ohneZeit !== -1) {
+    alert('Für Tag ' + (ohneZeit + 1) + ' fehlt die Startzeit.');
+    document.getElementById('zeit' + ohneZeit).focus();
+    return;
+  }
+  const startMs = times.map(toMin);
   const minPro = readInt('minPro');
   const anzSt  = readInt('anzahlSt');
   const perGrp = readInt('proGruppe');
@@ -783,7 +845,7 @@ function generatePlan() {
   const showIdle   = document.getElementById('showIdle').checked;
 
   if (perGrp > anzSt) {
-    alert('Fehler: Schüler pro Gruppe (' + perGrp + ') darf die Stationsanzahl (' + anzSt + ') nicht überschreiten.\nBitte Einstellungen anpassen.');
+    alert('Fehler: Teilnehmer pro Gruppe (' + perGrp + ') darf die Stationsanzahl (' + anzSt + ') nicht überschreiten.\nBitte Einstellungen anpassen.');
     return;
   }
 
@@ -804,6 +866,7 @@ function generatePlan() {
       sp.G + ' Gruppe(n) – geplant wird auf ' + sp.tageEff + ' statt ' + tage + ' Tage.');
   }
   sp.groupsPerDay.forEach((cnt, di) => {
+    const startM = startMs[di];
     const ende = startM + cnt * anzSt * minPro + Math.max(0, cnt - 1) * pause;
     if (ende >= 24 * 60) {
       warnungen.push('• Tag ' + (di + 1) + ' endet rechnerisch erst um ' + ft(ende) +
@@ -837,7 +900,7 @@ function generatePlan() {
     const d = {
       tag: di + 1,
       datum: dates[di],
-      kurs, startM, minPro, anzSt, pause, pauses, showIdle, stationNames,
+      kurs, startM: startMs[di], minPro, anzSt, pause, pauses, showIdle, stationNames,
       schedule: dayGroups.map((grp, k) => {
         const baseRotation = buildRotation(grp.length, anzSt);
         return {num: k + 1, rows: grp.map((name, pi) => ({name, stations: baseRotation[pi]})),
@@ -867,23 +930,14 @@ function setActiveDay(i) {
 function updateStatusChip() {
   const chip = document.getElementById('statusChip');
   const txt = document.getElementById('statusChipText');
-  if (!planDays.length) {
-    chip.classList.remove('live', 'stale');
-    txt.textContent = 'Noch kein Plan erzeugt';
-    return;
-  }
-  const schueler = planDays.reduce((a, d) => a + d.schedule.reduce((x, g) => x + g.rows.length, 0), 0);
-  const gruppen  = planDays.reduce((a, d) => a + d.schedule.length, 0);
-  if (planStale) {
-    chip.classList.remove('live');
-    chip.classList.add('stale');
-    txt.textContent = 'Plan veraltet';
-    return;
-  }
-  chip.classList.remove('stale');
-  chip.classList.add('live');
-  txt.textContent = planDays.length + (planDays.length > 1 ? ' Tage' : ' Tag') +
-    ' · ' + gruppen + ' Gruppen · ' + schueler + ' Schüler';
+  const genBtn = document.getElementById('genBtn');
+  // Die Pille zeigt nur noch an, wenn wirklich eine Aktion nötig ist –
+  // Tage/Gruppen/Schüler-Zahlen stehen ohnehin schon in der Vorschau selbst.
+  const stale = planDays.length && planStale;
+  chip.style.display = stale ? 'inline-flex' : 'none';
+  if (stale) txt.textContent = 'Aktualisieren';
+  genBtn.classList.toggle('stale', !!stale);
+  genBtn.textContent = stale ? 'Aktualisieren' : 'Plan generieren';
 }
 
 function renderPreview() {
@@ -893,7 +947,7 @@ function renderPreview() {
 
   document.getElementById('metaInfo').innerHTML =
     '<strong>' + esc(planDays[0].kurs) + '</strong> &nbsp;·&nbsp; ' +
-    schuelerGes + ' Schüler/innen &nbsp;·&nbsp; ' +
+    schuelerGes + ' Teilnehmer/innen &nbsp;·&nbsp; ' +
     planDays[0].anzSt + ' Stationen &nbsp;·&nbsp; ' + planDays[0].minPro + ' Min./Station' +
     (total > 1 ? ' &nbsp;·&nbsp; <strong>' + total + ' Prüfungstage</strong>' : '');
 
@@ -925,7 +979,7 @@ function renderDayPane(d, di, total) {
   h += '<div class="day-meta">' +
        (total > 1 ? '<strong>Tag ' + d.tag + '</strong> &nbsp;·&nbsp; ' : '') +
        fmtDate(d.datum) + ' &nbsp;·&nbsp; ' + d.schedule.length + ' Gruppe(n) &nbsp;·&nbsp; ' +
-       kopf + ' Schüler/innen &nbsp;·&nbsp; <strong>' + startTime + ' – ' + endTime + '</strong>' +
+       kopf + ' Teilnehmer/innen &nbsp;·&nbsp; <strong>' + startTime + ' – ' + endTime + '</strong>' +
        ' &nbsp;·&nbsp; Gesamtdauer: <strong>' + dauer + '</strong></div>';
 
   // Jede Gruppe bringt ihre eigene Zeitleiste mit – eine gemeinsame Kopfzeile
@@ -960,7 +1014,7 @@ function renderDayPane(d, di, total) {
     });
     if (d.showIdle) {
       freePaths(g, d.anzSt).forEach(path => {
-        h += '<tr style="background:#FAFBFC"><td style="color:#94A3B8;font-style:italic">Platz frei</td>';
+        h += '<tr style="background:#FAFBFC"><td style="color:#94A3B8;font-style:italic">Leerlauf</td>';
         h += '<td style="color:#CBD5E1">' + g.num + '</td>';
         path.forEach(st => { h += '<td style="color:#94A3B8">' + st + '</td>'; });
         h += '</tr>';
@@ -1092,7 +1146,7 @@ function buildDocx(days) {
     if (d.showIdle) {
       freePaths(g,d.anzSt).forEach(path=>{
         rows+='<w:tr><w:trPr><w:cantSplit/></w:trPr>';
-        rows+=tc(nameW,C.IDLE,par('Platz frei',{italic:true,color:C.IDLE_TXT,size:18}));
+        rows+=tc(nameW,C.IDLE,par('Leerlauf',{italic:true,color:C.IDLE_TXT,size:18}));
         rows+=tc(grpW,C.IDLE,par(String(g.num),{color:C.IDLE_DIM,size:18,center:true}));
         path.forEach(s=>{rows+=tc(stW,C.IDLE,par(String(s),{color:C.IDLE_TXT,size:18,center:true}));});
         rows+='</w:tr>';
@@ -1429,9 +1483,17 @@ function buildPrueferDocx(days) {
   function idleRow(timeFrom, timeTo) {
     const IDLE_BG = 'FEF3C7', IDLE_TXT = 'B45309';
     const label = `Leerlauf: ${ft(timeFrom)} \u2013 ${ft(timeTo)}`;
+    // Eigener, kr\u00e4ftigerer Rahmen statt nur der d\u00fcnnen Tabellenlinie \u2013 bleibt
+    // als Block erkennbar, auch wenn ohne Farbe (Graustufendruck) ausgedruckt.
+    const idleBorders = `<w:tcBorders>`+
+      `<w:top w:val="single" w:sz="10" w:color="${IDLE_TXT}"/>`+
+      `<w:left w:val="single" w:sz="10" w:color="${IDLE_TXT}"/>`+
+      `<w:bottom w:val="single" w:sz="10" w:color="${IDLE_TXT}"/>`+
+      `<w:right w:val="single" w:sz="10" w:color="${IDLE_TXT}"/>`+
+      `</w:tcBorders>`;
     return `<w:tr><w:trPr><w:trHeight w:val="340"/><w:cantSplit/></w:trPr>`+
       `<w:tc><w:tcPr><w:tcW w:w="${TW}" w:type="dxa"/><w:gridSpan w:val="4"/>`+
-      `<w:shd w:val="clear" w:color="auto" w:fill="${IDLE_BG}"/>${tcMar()}<w:vAlign w:val="center"/></w:tcPr>`+
+      `${idleBorders}<w:shd w:val="clear" w:color="auto" w:fill="${IDLE_BG}"/>${tcMar()}<w:vAlign w:val="center"/></w:tcPr>`+
       `<w:p><w:pPr><w:spacing w:before="30" w:after="30"/></w:pPr>`+
       `<w:r><w:rPr><w:i/><w:color w:val="${IDLE_TXT}"/><w:sz w:val="17"/><w:szCs w:val="17"/>`+
       `<w:rFonts w:ascii="Arial Narrow" w:hAnsi="Arial Narrow"/></w:rPr>`+
