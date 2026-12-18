@@ -3,10 +3,10 @@
 **Rotationspläne für OSCE-Prüfungen erstellen – automatisch, über mehrere Tage, exportierbar, offline**
 
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE) [![Inhalte: CC BY-SA 4.0](https://img.shields.io/badge/Inhalte-CC%20BY--SA%204.0-blue.svg)](LICENSE-CONTENT.md)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue)](https://florianloyns.github.io/osce-planer/index.html)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue)](https://florianloyns.com/osce-planer/index.html)
 ![Keine Abhängigkeiten](https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-brightgreen)
 
-Hier klicken zum Ausprobieren: [index.html](https://florianloyns.github.io/osce-planer/index.html)
+Hier klicken zum Ausprobieren: [index.html](https://florianloyns.com/osce-planer/index.html)
 
 <img src="docs/screenshot-rotationsplan.png" alt="OSCE-Planer – Oberfläche" width="640">
 
@@ -133,7 +133,7 @@ Zwei Textdateien zum Ausprobieren, ein Name pro Zeile im Format `Nachname, Vorna
 
 ## Schnellstart
 
-1. [`index.html`](index.html) herunterladen oder [online testen](https://florianloyns.github.io/osce-planer/index.html)
+1. [`index.html`](index.html) herunterladen oder [online testen](https://florianloyns.com/osce-planer/index.html)
 2. Im Browser öffnen – funktioniert lokal ohne Server
 3. Einstellungen vornehmen, Anzahl der Prüfungstage wählen, Namen eintragen – Stationsbezeichnungen bei Bedarf im Aufklapper ergänzen
 4. Verteilungsvorschau prüfen, dann Plan generieren
