@@ -392,7 +392,7 @@ details.stations > summary { font-size: 12px; letter-spacing: 1px; min-height: 4
       <div class="section-head"><div class="n">2</div><h2>Teilnehmer/innen</h2></div>
       <div class="section-body">
         <div class="field">
-          <label for="nameInput" title="Reihenfolge der Eingabe bestimmt die Gruppenbildung, sofern nicht zufällig gemischt wird">Namen — einer pro Zeile</label>
+          <label for="nameInput" title="Reihenfolge der Eingabe bestimmt die Gruppenbildung, sofern nicht zufällig gemischt wird">Namen – einer pro Zeile</label>
           <textarea id="nameInput" placeholder="Mustermann, Max&#10;Musterfrau, Maria&#10;Schmidt, Anna&#10;..."></textarea>
           <div class="hint-text">Gruppen werden automatisch gebildet.</div>
           <div id="studentBadge" class="student-badge" style="display:none;"><span id="studentCount">0</span> Teilnehmer/innen</div>
@@ -738,7 +738,7 @@ function updateSplitPreview() {
 
   const leer = sp.groupSizes.reduce((a, sz) => a + (anzSt - sz), 0);
   if (leer > 0) {
-    infoHtml += '<div class="d">Gruppengrößen: ' + sp.groupSizes.join(' · ') + ' — ' + leer + ' Leerplatz/Leerplätze insgesamt.';
+    infoHtml += '<div class="d">Gruppengrößen: ' + sp.groupSizes.join(' · ') + ' – ' + leer + ' Leerplatz/Leerplätze insgesamt.';
     const maxGroup = Math.max(...sp.groupSizes);
     if (maxGroup < anzSt) {
       infoHtml += ' <button type="button" class="suggest-btn" onclick="applyStationSuggestion(' + maxGroup + ')">Auf ' + maxGroup + ' Stationen reduzieren</button>';
