@@ -1160,7 +1160,7 @@ function buildDocx(days) {
     const jc=center?'<w:jc w:val="center"/>':'', b=bold?'<w:b/>':'', i=italic?'<w:i/>':'';
     const k=kick?'<w:caps/>':'', ks=kick?'<w:spacing w:val="20"/>':'';
     return `<w:p><w:pPr><w:spacing w:before="${before}" w:after="${after}"/>${jc}</w:pPr>`+
-      `<w:r><w:rPr><w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/>${b}${i}${k}<w:color w:val="${color}"/>${ks}`+
+      `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${b}${i}${k}<w:color w:val="${color}"/>${ks}`+
       `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr>`+
       `<w:t xml:space="preserve">${escX(text)}</w:t></w:r></w:p>`;
   }
@@ -1300,7 +1300,7 @@ function buildDocx(days) {
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
     `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">`+
     `<w:docDefaults><w:rPrDefault><w:rPr>`+
-    `<w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/><w:color w:val="1A2230"/><w:sz w:val="20"/><w:szCs w:val="20"/>`+
+    `<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="1A2230"/><w:sz w:val="20"/><w:szCs w:val="20"/>`+
     `</w:rPr></w:rPrDefault></w:docDefaults>`+
     `<w:style w:type="table" w:styleId="TableNormal"><w:name w:val="Normal Table"/>`+
     `<w:tblPr><w:tblCellMar>`+
@@ -1415,7 +1415,7 @@ function buildSchilderDocx(d) {
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
     '<w:docDefaults><w:rPrDefault><w:rPr>' +
-    '<w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/><w:sz w:val="24"/><w:szCs w:val="24"/>' +
+    '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="24"/><w:szCs w:val="24"/>' +
     '</w:rPr></w:rPrDefault></w:docDefaults></w:styles>';
 
   return makeZip({
@@ -1513,7 +1513,7 @@ function buildPrueferDocx(days) {
     const b = bold ? `<w:b/>` : '';
     const it = italic ? `<w:i/>` : '';
     return `<w:p><w:pPr><w:spacing w:before="${before}" w:after="${after}"/>${jc}</w:pPr>`+
-      `<w:r><w:rPr><w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/>${b}${it}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`+
+      `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${b}${it}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`+
       `</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
   }
 
@@ -1549,7 +1549,7 @@ function buildPrueferDocx(days) {
       `<w:tc><w:tcPr><w:tcW w:w="${TW}" w:type="dxa"/><w:gridSpan w:val="4"/>`+
       `${idleBorders}<w:shd w:val="clear" w:color="auto" w:fill="${IDLE_BG}"/>${tcMar()}<w:vAlign w:val="center"/></w:tcPr>`+
       `<w:p><w:pPr><w:spacing w:before="30" w:after="30"/></w:pPr>`+
-      `<w:r><w:rPr><w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/><w:i/><w:color w:val="${IDLE_TXT}"/><w:sz w:val="17"/><w:szCs w:val="17"/>`+
+      `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:i/><w:color w:val="${IDLE_TXT}"/><w:sz w:val="17"/><w:szCs w:val="17"/>`+
       `</w:rPr>`+
       `<w:t>${escX(label)}</w:t></w:r></w:p></w:tc></w:tr>`;
   }
@@ -1558,7 +1558,7 @@ function buildPrueferDocx(days) {
     const PAU_TXT = HS.GRAU;
     const label = `Pause: ${pauseMin} Min.  (${ft(timeFrom)} \u2013 ${ft(timeTo)})`;
     const textPar = `<w:p><w:pPr><w:spacing w:before="60" w:after="60"/></w:pPr>`+
-      `<w:r><w:rPr><w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/><w:i/><w:color w:val="${PAU_TXT}"/><w:sz w:val="17"/><w:szCs w:val="17"/>`+
+      `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:i/><w:color w:val="${PAU_TXT}"/><w:sz w:val="17"/><w:szCs w:val="17"/>`+
       `</w:rPr>`+
       `<w:t>${escX(label)}</w:t></w:r></w:p>`;
     return `<w:tr><w:trPr><w:trHeight w:val="360"/></w:trPr>`+
@@ -1661,7 +1661,7 @@ function buildPrueferDocx(days) {
   const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
     `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">`+
     `<w:docDefaults><w:rPrDefault><w:rPr>`+
-    `<w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/><w:color w:val="1A2230"/><w:sz w:val="20"/><w:szCs w:val="20"/>`+
+    `<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="1A2230"/><w:sz w:val="20"/><w:szCs w:val="20"/>`+
     `</w:rPr></w:rPrDefault></w:docDefaults></w:styles>`;
 
   const enc = new TextEncoder();
@@ -1723,9 +1723,9 @@ const ENDABSATZ = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w
   `<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>`;
 
 /* Hausstil der Skills-Lab- und OSCE-Unterlagen (skillslab.sty / osce.sty):
-   Inter, Marine 1E3452, Grau 4A5A70, Linie DCE4EE, Fläche F2F5F9. */
+   Arial, Marine 1E3452, Grau 4A5A70, Linie DCE4EE, Fläche F2F5F9. */
 const HS = {MARINE:'1E3452', GRAU:'4A5A70', HELLGRAU:'6B7889', LINIE:'DCE4EE', FLAECHE:'F2F5F9', TEXT:'1A2230', ORANGE:'D97706'};
-const HS_FONT = '<w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/>';
+const HS_FONT = '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>';
 /* Kicker: kleine Versalien, gesperrt, grau – wie "OSCE · PRÜFBOGEN" */
 function hsKicker(text, opts={}) {
   const {after=40, before=0, center=false, size=16, brk=''} = opts;
